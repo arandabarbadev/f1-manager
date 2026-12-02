@@ -4,11 +4,11 @@ import { isRaceFinished, queuePitCommand, resetPitCommands, simulationTick } fro
 import { buildTestRaceState } from './test-grid';
 import {
   ALL_TRACKS,
-  normalizeIntoMargin,
-  SUBDIVISIONS_PER_SEGMENT,
+  buildPublishedPath,
+  TRACK_PROFILES,
+  TRACK_REALITY,
 } from './tracks-generator';
 import { REAL_LAYOUTS } from './real-layouts';
-import { buildTrackSampler } from './track-path';
 import { LATERAL_MAX, lateralTarget, stepLateral } from './racing-line';
 import {
   applyPilotUpgrade,
@@ -192,16 +192,23 @@ function tracksSelfCheck(lines: string[]): void {
   const has = (slug: string): boolean => ALL_TRACKS.some((t) => t.id === 'gp-' + slug);
   expect(!has('kyalami') && !has('lemans') && !has('nurburgring') && !has('estoril'), 'retirados fuera');
 
-  // Fidelity (spec 020): the drawn path IS the real one. Recompute
-  // the un-declashed expectation (same code path as generateTrack
-  // minus declash) and compare point by point — reintroducing the
-  // 018 push would break this instantly.
-  const realPath = (layout: { x: number; y: number }[]): { x: number; y: number }[] =>
-    normalizeIntoMargin(buildTrackSampler(layout, SUBDIVISIONS_PER_SEGMENT).polyline());
+  // Fidelity (spec 020, rotation 034): the drawn path IS the real
+  // one, rotated so point 0 is the circuit's REAL start/finish
+  // (TRACK_REALITY). The expectation recomputes through the SAME
+  // shared pipeline (buildPublishedPath) — point-by-point equal, so
+  // reintroducing the 018 push or drifting the rotation breaks this
+  // instantly.
+  expect(TRACK_REALITY.length === TRACK_PROFILES.length, 'tabla de metas reales alineada (longitud)');
+  for (let i = 0; i < TRACK_PROFILES.length; i++) {
+    if (TRACK_REALITY[i].slug !== TRACK_PROFILES[i].slug) {
+      failures++;
+      lines.push('FAIL trazados: TRACK_REALITY desalineada en ' + i + ' (' + TRACK_REALITY[i].slug + ' != ' + TRACK_PROFILES[i].slug + ')');
+    }
+  }
   let worstFidelity = 0;
   let worstName = '';
   for (let i = 0; i < ALL_TRACKS.length; i++) {
-    const expected = realPath(REAL_LAYOUTS[i]);
+    const expected = buildPublishedPath(REAL_LAYOUTS[i], TRACK_REALITY[i].sfFrac);
     const path = ALL_TRACKS[i].path;
     if (path.length !== expected.length) {
       failures++;
@@ -217,7 +224,7 @@ function tracksSelfCheck(lines: string[]): void {
       worstName = ALL_TRACKS[i].name;
     }
   }
-  expect(worstFidelity < 1e-9, 'trazados = reales sin deformar (peor ' + worstName + ' ' + worstFidelity.toExponential(1) + ')');
+  expect(worstFidelity < 1e-9, 'trazados = reales rotados a su meta (peor ' + worstName + ' ' + worstFidelity.toExponential(1) + ')');
 
   // Evidence inversion of 018: Singapore's castle section runs close
   // to itself in the real circuit — the minimum-gap rule is gone.
@@ -246,11 +253,36 @@ function tracksSelfCheck(lines: string[]): void {
   const sgParallel = minSectionGap(singapore.path, 0.1);
   expect(sgParallel < 0.05, 'Singapur real de nuevo (paralelos ' + sgParallel.toFixed(3) + ' < 0.05)');
 
+  // Spec 034: the pit pocket stays off the racing surface. Outside
+  // the anchor's junction zone (ramp + exit merge — they touch the
+  // line by design) every lane point must keep ≥ PIT_CLEAR of the
+  // nearest racing-line point (road half-width + hair).
+  const PIT_CLEAR = 0.035;
+  let worstPit = 1;
+  let worstPitName = '';
+  for (const t of ALL_TRACKS) {
+    const anchor = t.path[0];
+    for (const lp of t.pitLane.path) {
+      if (Math.hypot(lp.x - anchor.x, lp.y - anchor.y) < 0.09) continue; // junction zone
+      let min = 1;
+      for (const rp of t.path) {
+        const d = Math.hypot(lp.x - rp.x, lp.y - rp.y);
+        if (d < min) min = d;
+        if (min < worstPit) break;
+      }
+      if (min < worstPit) {
+        worstPit = min;
+        worstPitName = t.name;
+      }
+    }
+  }
+  expect(worstPit >= PIT_CLEAR, 'carril sano (peor ' + worstPitName + ' ' + worstPit.toFixed(3) + ' ≥ ' + PIT_CLEAR + ')');
+
   lines.push(
     failures === 0
-      ? 'Tracks check: 21 OK | Miami OK | Jerez OK | retirados fuera OK | trazados reales sin deformar (peor ' +
+      ? 'Tracks check: 21 OK | Miami OK | Jerez OK | retirados fuera OK | trazados reales rotados a su meta (peor ' +
           worstName + ' ' + worstFidelity.toExponential(1) + ') | Singapur con sus solapes reales (' +
-          sgParallel.toFixed(3) + ')'
+          sgParallel.toFixed(3) + ') | carril sano (peor ' + worstPitName + ' ' + worstPit.toFixed(3) + ')'
       : 'Tracks check: ' + failures + ' FALLOS'
   );
 }

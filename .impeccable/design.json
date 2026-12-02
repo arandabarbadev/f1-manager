@@ -1,49 +1,305 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-15T00:00:00Z",
+  "generatedAt": "2026-11-30T00:00:00Z",
   "title": "Design System: Motorsport Manager — «Carbono» (toda la app)",
   "extensions": {
     "colorMeta": {
-      "carbon-ground": { "role": "neutral", "displayName": "Carbono mate", "canonical": "#0E0F11", "tonalRamp": ["#060708", "#0E0F11", "#141519", "#1C1E23", "#26292F", "#3A3E46", "#5F646D", "#9BA0AA"] },
-      "carbon-panel": { "role": "neutral", "displayName": "Panel enmarcado", "canonical": "#141519", "tonalRamp": ["#0A0B0D", "#101216", "#141519", "#1A1C21", "#22252B", "#2E323A", "#4A4F59", "#767C88"] },
-      "hairline": { "role": "neutral", "displayName": "Hairline", "canonical": "#262932", "tonalRamp": ["#121419", "#1A1D23", "#22252D", "#262932", "#3A3F4C", "#5A616F", "#8A92A1", "#C0C6D2"] },
-      "hairline-soft": { "role": "neutral", "displayName": "Hairline suave (separador de filas, materia del jugador)", "canonical": "#1C1E23", "tonalRamp": ["#0C0D10", "#121317", "#17191E", "#1C1E23", "#2A2D35", "#3E434E", "#646B79", "#9AA1AF"] },
-      "ink": { "role": "neutral", "displayName": "Tinta (texto y datos)", "canonical": "#F2F3F5", "tonalRamp": ["#101114", "#2A2C31", "#454850", "#6C7078", "#9BA0AA", "#C6C9CF", "#F2F3F5", "#FFFFFF"] },
-      "ink-dim": { "role": "neutral", "displayName": "Tinta atenuada (labels, pestañas inactivas)", "canonical": "#9BA0AA", "tonalRamp": ["#232528", "#3C3F45", "#5A5E66", "#787D87", "#9BA0AA", "#B8BCC4", "#D6D9DE", "#F2F3F5"] },
-      "volt": { "role": "primary", "displayName": "Volt (acción y activo)", "canonical": "#D6FF3F", "tonalRamp": ["#2A340A", "#414F10", "#5A6D16", "#7D9000", "#9CB41E", "#BCD92C", "#D6FF3F", "#E9FF8F"] },
-      "volt-ink": { "role": "primary", "displayName": "Tinta sobre volt", "canonical": "#101114", "tonalRamp": ["#0B0C0E", "#101114", "#1C1E23", "#2C2F36", "#4A4E58", "#6E7480", "#9BA0AA", "#C6C9CF"] },
-      "paper-ground": { "role": "neutral", "displayName": "Suelo papel (tema claro)", "canonical": "#EDEFE9", "tonalRamp": ["#16181C", "#5B6068", "#8A8F86", "#B9BFAE", "#DDE0D5", "#E5E7E0", "#EDEFE9", "#F7F8F4"] },
-      "paper-line": { "role": "neutral", "displayName": "Línea papel (tema claro)", "canonical": "#B9BFAE", "tonalRamp": ["#3A3F36", "#5B6152", "#7E846F", "#9CA289", "#B9BFAE", "#CFCFBF", "#E2E4D8", "#F2F3EA"] },
-      "paper-ink": { "role": "neutral", "displayName": "Tinta papel (texto en claro)", "canonical": "#16181C", "tonalRamp": ["#101114", "#16181C", "#2C2F35", "#454A52", "#5B6068", "#8A8F97", "#C3C7CC", "#EDEFE9"] },
-      "paper-volt": { "role": "primary", "displayName": "Volt de fondo en claro", "canonical": "#CDF630", "tonalRamp": ["#283308", "#3E4D0E", "#566815", "#74881C", "#96B023", "#B4D229", "#CDF630", "#E4FA86"] },
-      "volt-deep-line": { "role": "primary", "displayName": "Volt oscurecido (líneas y foco en claro)", "canonical": "#7D9000", "tonalRamp": ["#232B03", "#394406", "#4F5C09", "#7D9000", "#9CAE22", "#BCCB4E", "#D8E283", "#EDF2BC"] },
-      "signal-green": { "role": "semantic", "displayName": "Semáfora verde (éxito)", "canonical": "#2ea043 / #1a7f37 claro", "note": "Solo significado (avisos success, subidas, feed overtake), siempre con forma/signo." },
-      "signal-amber": { "role": "semantic", "displayName": "Semáfora ámbar (aviso)", "canonical": "#d29922 / #9a6700 claro", "note": "Solo significado (desgaste warn, bandera amarilla, parada en feed)." },
-      "signal-red": { "role": "semantic", "displayName": "Semáfora rojo (peligro)", "canonical": "#da3633 / #cf222e claro", "note": "Solo significado (avisos alert, desgaste danger, DNF, bandera roja). Como TEXTO usa --red-text (#f85149 oscuro, ≥4.5:1 sobre panel y materia), igual que el verde usa --green-text." },
-      "track-asphalt": { "role": "content", "displayName": "Asfalto del trazado (contenido)", "canonical": "#33353a / #d7d9dc claro", "note": "Contenido del deporte sobre el suelo del mundo; calibrado para separarse de carbón y papel." },
-      "tyre-compounds": { "role": "content", "displayName": "Compuestos S/M/H/I/W (contenido F1)", "canonical": "#ff2e1f / #ffd12e / #f2f3f4 / #37c856 / #2aa8e8", "note": "Códigos reales del deporte: anillo + letra siempre; la H lleva borde en claro." },
-      "livery-channel": { "role": "data", "displayName": "Librea del jugador (dato)", "canonical": "--livery crudo + --livery-line = mix 55% livery / 45% tinta del tema", "note": "Canal de DATO (chips, puntos, coches, líneas del gráfico); el cromo jamás lo lee. La guarda evita que una librea oscura esconda una línea." }
+      "carbon-ground": {
+        "role": "neutral",
+        "displayName": "Carbono mate",
+        "canonical": "#0E0F11",
+        "tonalRamp": [
+          "#060708",
+          "#0E0F11",
+          "#141519",
+          "#1C1E23",
+          "#26292F",
+          "#3A3E46",
+          "#5F646D",
+          "#9BA0AA"
+        ]
+      },
+      "carbon-panel": {
+        "role": "neutral",
+        "displayName": "Panel enmarcado",
+        "canonical": "#141519",
+        "tonalRamp": [
+          "#0A0B0D",
+          "#101216",
+          "#141519",
+          "#1A1C21",
+          "#22252B",
+          "#2E323A",
+          "#4A4F59",
+          "#767C88"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#262932",
+        "tonalRamp": [
+          "#121419",
+          "#1A1D23",
+          "#22252D",
+          "#262932",
+          "#3A3F4C",
+          "#5A616F",
+          "#8A92A1",
+          "#C0C6D2"
+        ]
+      },
+      "hairline-soft": {
+        "role": "neutral",
+        "displayName": "Hairline suave (separador de filas, materia del jugador)",
+        "canonical": "#1C1E23",
+        "tonalRamp": [
+          "#0C0D10",
+          "#121317",
+          "#17191E",
+          "#1C1E23",
+          "#2A2D35",
+          "#3E434E",
+          "#646B79",
+          "#9AA1AF"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Tinta (texto y datos)",
+        "canonical": "#F2F3F5",
+        "tonalRamp": [
+          "#101114",
+          "#2A2C31",
+          "#454850",
+          "#6C7078",
+          "#9BA0AA",
+          "#C6C9CF",
+          "#F2F3F5",
+          "#FFFFFF"
+        ]
+      },
+      "ink-dim": {
+        "role": "neutral",
+        "displayName": "Tinta atenuada (labels, pestañas inactivas)",
+        "canonical": "#9BA0AA",
+        "tonalRamp": [
+          "#232528",
+          "#3C3F45",
+          "#5A5E66",
+          "#787D87",
+          "#9BA0AA",
+          "#B8BCC4",
+          "#D6D9DE",
+          "#F2F3F5"
+        ]
+      },
+      "volt": {
+        "role": "primary",
+        "displayName": "Volt (acción y activo)",
+        "canonical": "#D6FF3F",
+        "tonalRamp": [
+          "#2A340A",
+          "#414F10",
+          "#5A6D16",
+          "#7D9000",
+          "#9CB41E",
+          "#BCD92C",
+          "#D6FF3F",
+          "#E9FF8F"
+        ]
+      },
+      "volt-ink": {
+        "role": "primary",
+        "displayName": "Tinta sobre volt",
+        "canonical": "#101114",
+        "tonalRamp": [
+          "#0B0C0E",
+          "#101114",
+          "#1C1E23",
+          "#2C2F36",
+          "#4A4E58",
+          "#6E7480",
+          "#9BA0AA",
+          "#C6C9CF"
+        ]
+      },
+      "paper-ground": {
+        "role": "neutral",
+        "displayName": "Suelo papel (tema claro)",
+        "canonical": "#EDEFE9",
+        "tonalRamp": [
+          "#16181C",
+          "#5B6068",
+          "#8A8F86",
+          "#B9BFAE",
+          "#DDE0D5",
+          "#E5E7E0",
+          "#EDEFE9",
+          "#F7F8F4"
+        ]
+      },
+      "paper-line": {
+        "role": "neutral",
+        "displayName": "Línea papel (tema claro)",
+        "canonical": "#B9BFAE",
+        "tonalRamp": [
+          "#3A3F36",
+          "#5B6152",
+          "#7E846F",
+          "#9CA289",
+          "#B9BFAE",
+          "#CFCFBF",
+          "#E2E4D8",
+          "#F2F3EA"
+        ]
+      },
+      "paper-ink": {
+        "role": "neutral",
+        "displayName": "Tinta papel (texto en claro)",
+        "canonical": "#16181C",
+        "tonalRamp": [
+          "#101114",
+          "#16181C",
+          "#2C2F35",
+          "#454A52",
+          "#5B6068",
+          "#8A8F97",
+          "#C3C7CC",
+          "#EDEFE9"
+        ]
+      },
+      "paper-volt": {
+        "role": "primary",
+        "displayName": "Volt de fondo en claro",
+        "canonical": "#CDF630",
+        "tonalRamp": [
+          "#283308",
+          "#3E4D0E",
+          "#566815",
+          "#74881C",
+          "#96B023",
+          "#B4D229",
+          "#CDF630",
+          "#E4FA86"
+        ]
+      },
+      "volt-deep-line": {
+        "role": "primary",
+        "displayName": "Volt oscurecido (líneas y foco en claro)",
+        "canonical": "#7D9000",
+        "tonalRamp": [
+          "#232B03",
+          "#394406",
+          "#4F5C09",
+          "#7D9000",
+          "#9CAE22",
+          "#BCCB4E",
+          "#D8E283",
+          "#EDF2BC"
+        ]
+      },
+      "signal-green": {
+        "role": "semantic",
+        "displayName": "Semáfora verde (éxito)",
+        "canonical": "#2ea043 / #1a7f37 claro",
+        "note": "Solo significado (avisos success, subidas, feed overtake), siempre con forma/signo."
+      },
+      "signal-amber": {
+        "role": "semantic",
+        "displayName": "Semáfora ámbar (aviso)",
+        "canonical": "#d29922 / #9a6700 claro",
+        "note": "Solo significado (desgaste warn, bandera amarilla, parada en feed)."
+      },
+      "signal-red": {
+        "role": "semantic",
+        "displayName": "Semáfora rojo (peligro)",
+        "canonical": "#da3633 / #cf222e claro",
+        "note": "Solo significado (avisos alert, desgaste danger, DNF, bandera roja). Como TEXTO usa --red-text (#f85149 oscuro, ≥4.5:1 sobre panel y materia), igual que el verde usa --green-text."
+      },
+      "track-asphalt": {
+        "role": "content",
+        "displayName": "Asfalto del trazado (contenido)",
+        "canonical": "#33353a / #d7d9dc claro",
+        "note": "Contenido del deporte sobre el suelo del mundo; calibrado para separarse de carbón y papel."
+      },
+      "tyre-compounds": {
+        "role": "content",
+        "displayName": "Compuestos S/M/H/I/W (contenido F1)",
+        "canonical": "#ff2e1f / #ffd12e / #f2f3f4 / #37c856 / #2aa8e8",
+        "note": "Códigos reales del deporte: anillo + letra siempre; la H lleva borde en claro."
+      },
+      "livery-channel": {
+        "role": "data",
+        "displayName": "Librea del jugador (dato)",
+        "canonical": "--livery crudo + --livery-line = mix 55% livery / 45% tinta del tema",
+        "note": "Canal de DATO (chips, puntos, coches, líneas del gráfico); el cromo jamás lo lee. La guarda evita que una librea oscura esconda una línea."
+      }
     },
     "typographyMeta": {
-      "display": { "displayName": "Display — nombre de la escudería", "purpose": "Inter Black 900, mayúsculas, directamente sobre la rejilla; dueño del tablón." },
-      "wordmark": { "displayName": "Wordmark — cabeceras de pantalla", "purpose": "Inter 900 15px mayúsculas (MOTORSPORT MANAGER, PARTIDAS, PALMARÉS…), mismo peso que el mástil del hub." },
-      "title": { "displayName": "Title — títulos de sección", "purpose": "Inter 800 11–13px, tracking 0.16em, mayúsculas; mínimos funcionales de 11px." },
-      "label": { "displayName": "Label — claves, campos, botones", "purpose": "Inter 600 11–12px, tracking 0.1–0.14em, mayúsculas, atenuado." },
-      "body": { "displayName": "Body — nombres de fila e ítems", "purpose": "Inter 600 13–14px, texto corriente." },
-      "data": { "displayName": "Cifra — todo número del juego", "purpose": "Mono tabular 12–15px; monedero, niveles, costes, deltas, rondas, posiciones, diferencias, premios. Inter nunca porta cifras." },
-      "data-broadcast": { "displayName": "Cifra broadcast", "purpose": "Mono 700 22–24px: la VUELTA del header de carrera y los P# del podio y de mis resultados." },
-      "data-micro": { "displayName": "Cifra micro (SVG)", "purpose": "Mono 8.5–11px SOLO dentro del viewBox del gráfico de ritmo (320→~420px: ≥11px efectivos al renderizar)." }
+      "display": {
+        "displayName": "Display — nombre de la escudería",
+        "purpose": "Inter Black 900, mayúsculas, directamente sobre la rejilla; dueño del tablón."
+      },
+      "wordmark": {
+        "displayName": "Wordmark — cabeceras de pantalla",
+        "purpose": "Inter 900 15px mayúsculas (MOTORSPORT MANAGER, PARTIDAS, PALMARÉS…), mismo peso que el mástil del hub."
+      },
+      "title": {
+        "displayName": "Title — títulos de sección",
+        "purpose": "Inter 800 11–13px, tracking 0.16em, mayúsculas; mínimos funcionales de 11px."
+      },
+      "label": {
+        "displayName": "Label — claves, campos, botones",
+        "purpose": "Inter 600 11–12px, tracking 0.1–0.14em, mayúsculas, atenuado."
+      },
+      "body": {
+        "displayName": "Body — nombres de fila e ítems",
+        "purpose": "Inter 600 13–14px, texto corriente."
+      },
+      "data": {
+        "displayName": "Cifra — todo número del juego",
+        "purpose": "Mono tabular 12–15px; monedero, niveles, costes, deltas, rondas, posiciones, diferencias, premios. Inter nunca porta cifras."
+      },
+      "data-broadcast": {
+        "displayName": "Cifra broadcast",
+        "purpose": "Mono 700 22–24px: la VUELTA del header de carrera y los P# del podio y de mis resultados."
+      },
+      "data-micro": {
+        "displayName": "Cifra micro (SVG)",
+        "purpose": "Mono 8.5–11px SOLO dentro del viewBox del gráfico de ritmo (320→~420px: ≥11px efectivos al renderizar)."
+      }
     },
     "shadows": [
-      { "name": "floating-drop", "value": "4px 6px 18px rgba(0, 0, 0, 0.35)", "purpose": "Única sombra del mundo: superficies que FLOTAN sobre la rejilla — menú Más, avisos/toasts, guía de primera vez, overlays de resultados/elección de gomas/presentación del GP e indicador de bandera." }
+      {
+        "name": "floating-drop",
+        "value": "4px 6px 18px rgba(0, 0, 0, 0.35)",
+        "purpose": "Única sombra del mundo: superficies que FLOTAN sobre la rejilla — menú Más, avisos/toasts, guía de primera vez, overlays de resultados/elección de gomas/presentación del GP e indicador de bandera."
+      }
     ],
     "motion": [
-      { "name": "hub-draw", "value": "hub-draw 140ms steps(3, end) — scaleX(0.02)→1, opacity 0.3→1, transform-origin left", "purpose": "La regla graduada y la ficha se traza a pasos al entrar. Gateada tras prefers-reduced-motion: no-preference; con la preferencia activa el mundo aparece quieto." },
-      { "name": "delta-chip", "value": "visibility visible durante 1600 ms tras cada gasto/ingreso", "purpose": "Chip delta junto al monedero (aria-live=polite), sin color: el delta es un dato." }
+      {
+        "name": "hub-draw",
+        "value": "hub-draw 140ms steps(3, end) — scaleX(0.02)→1, opacity 0.3→1, transform-origin left",
+        "purpose": "La regla graduada y la ficha se traza a pasos al entrar. Gateada tras prefers-reduced-motion: no-preference; con la preferencia activa el mundo aparece quieto."
+      },
+      {
+        "name": "delta-chip",
+        "value": "visibility visible durante 1600 ms tras cada gasto/ingreso",
+        "purpose": "Chip delta junto al monedero (aria-live=polite), sin color: el delta es un dato."
+      }
     ],
     "breakpoints": [
-      { "name": "hub-mobile", "value": "860px", "purpose": "Riel→tira horizontal con activo volt en bloque, barra inferior solo-carrera con env(safe-area-inset-bottom), marca corta MM, targets ≥44px." },
-      { "name": "race-mobile", "value": "720px", "purpose": "Carrera en columna: trazado 38vh arriba, torre/HUD abajo; controles compactos (la tira de velocidades 1x-20x es la excepción táctil documentada); filas de torre a 11px con columnas ajustadas." }
+      {
+        "name": "hub-mobile",
+        "value": "860px",
+        "purpose": "Riel→tira horizontal con activo volt en bloque, barra inferior solo-carrera con env(safe-area-inset-bottom), marca corta MM, targets ≥44px."
+      },
+      {
+        "name": "race-mobile",
+        "value": "720px",
+        "purpose": "Carrera en columna: trazado 38vh arriba, torre/HUD abajo; controles compactos (la tira de velocidades 1x-20x es la excepción táctil documentada); filas de torre a 11px con columnas ajustadas."
+      }
     ]
   },
   "components": [
@@ -142,6 +398,14 @@
       "description": "Panel enmarcado que flota sobre la rejilla con la sombra del mundo; el borde izquierdo lleva SEMÁFORA solo en alert/success.",
       "html": "<div class=\"ds-notice ds-alert\"><div class=\"ds-notice-title\">Bandera roja</div><div class=\"ds-notice-body\">La carrera se detiene</div></div>",
       "css": ".ds-notice { background: #141519; border: 1px solid #262932; border-left: 4px solid #9BA0AA; border-radius: 0; padding: 8px 12px; box-shadow: 4px 6px 18px rgba(0, 0, 0, 0.35); } .ds-notice.ds-alert { border-left-color: #da3633; } .ds-notice-title { font-size: 13px; font-weight: 700; color: #F2F3F5; } .ds-notice-body { font-size: 12px; color: #9BA0AA; margin-top: 2px; }"
+    },
+    {
+      "name": "Cámara de carrera (zoom y pan)",
+      "kind": "canvas-controls",
+      "refersTo": "race-cam",
+      "description": "Controles de zoom de la vista de carrera (034): fantasma hairline de 44px apilados abajo-izquierda del trazado, activo/foco en volt; el canvas es dueño de sus gestos (touch-action none), la torre conserva los suyos. La pista es vectorial y la pintura world-true: el zoom magnifica asfalto, carril, meta y coches por igual, y el trazo nunca se emborrona. El pan está acotado por los bordes reales del circuito.",
+      "html": "<div class=\"zoom-group\" role=\"group\" aria-label=\"Zoom de la carrera\"><button type=\"button\" class=\"btn zoom-btn zoom-in\">+</button><button type=\"button\" class=\"btn zoom-btn zoom-out\">−</button><button type=\"button\" class=\"btn zoom-btn zoom-fit\">⤢</button></div>",
+      "css": ".zoom-group { position: absolute; left: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 8px; } .zoom-group .btn { width: 44px; height: 44px; min-width: 44px; padding: 0; font: 700 20px/1 Inter, sans-serif; background: transparent; border: 1px solid #262932; color: #F2F3F5; }"
     }
   ],
   "narrative": {
@@ -156,13 +420,41 @@
       "Interacción firma del hub: comprar = chip delta (1600 ms) + un tick; móvil con la acción de carrera en barra inferior fija y safe-area."
     ],
     "rules": [
-      { "name": "La Ley del Volt", "body": "El volt pinta únicamente acción, activo y foco. Jamás pinta datos, estados informativos ni decoración; jamás se liga a la librea. Si un elemento volt no responde al pulso, no es volt. La única lámina volt de gran tamaño del escritorio es el botón de salida a carrera: su rareza es el punto.", "section": "colors" },
-      { "name": "El Dato es Tinta", "body": "Toda cifra, nivel y medición va en tinta sobre mono tabular. Los medidores son ticks de tinta; el énfasis (fila del jugador en Campeonato y torre, P1 del podio, mis resultados, vuelta rápida, temporada campeona) es materia o grabado, jamás volt.", "section": "colors" },
-      { "name": "La Semáfora", "body": "Verde (éxito), ámbar (aviso) y rojo (peligro) existen SOLO como significado — avisos, desgaste, banderas, subidas/bajadas — y siempre con redundancia de forma o signo. Nunca decoran ni accionan. Los colores de compuesto y las banderas son contenido del deporte.", "section": "colors" },
-      { "name": "La Librea es un Dato", "body": "El color del equipo viaja por --livery (crudo) y --livery-line (mezcla al 55% hacia la tinta: una librea casi negra jamás esconde una línea del gráfico). Ningún elemento de interfaz lee la librea; el acento dinámico está retirado.", "section": "colors" },
-      { "name": "La Cifra es Mono", "body": "Si es un número que el jugador compara o gasta, va en la pila mono con font-variant-numeric: tabular-nums. Inter nunca porta cifras del juego.", "section": "typography" },
-      { "name": "The Grid Stays On Rule", "body": "La rejilla de construcción se ve en el shell de TODA la app, bajo cualquier tema. Ninguna superficie del mundo puede taparla con un fondo opaco salvo mástiles, barra móvil y lo que flota (menús, avisos, overlays). El canvas de la carrera es transparente: la trama se ve alrededor del asfalto.", "section": "layout" },
-      { "name": "La Mesa Plana", "body": "Nada se levanta del plano con sombra para pedir atención; la atención la da el volt. Las capas que FLOTAN (menús, avisos, overlays de resultados/gomas/presentación, bandera) sí llevan la caída única del mundo: existen por encima del plano.", "section": "elevation" }
+      {
+        "name": "La Ley del Volt",
+        "body": "El volt pinta únicamente acción, activo y foco. Jamás pinta datos, estados informativos ni decoración; jamás se liga a la librea. Si un elemento volt no responde al pulso, no es volt. La única lámina volt de gran tamaño del escritorio es el botón de salida a carrera: su rareza es el punto.",
+        "section": "colors"
+      },
+      {
+        "name": "El Dato es Tinta",
+        "body": "Toda cifra, nivel y medición va en tinta sobre mono tabular. Los medidores son ticks de tinta; el énfasis (fila del jugador en Campeonato y torre, P1 del podio, mis resultados, vuelta rápida, temporada campeona) es materia o grabado, jamás volt.",
+        "section": "colors"
+      },
+      {
+        "name": "La Semáfora",
+        "body": "Verde (éxito), ámbar (aviso) y rojo (peligro) existen SOLO como significado — avisos, desgaste, banderas, subidas/bajadas — y siempre con redundancia de forma o signo. Nunca decoran ni accionan. Los colores de compuesto y las banderas son contenido del deporte.",
+        "section": "colors"
+      },
+      {
+        "name": "La Librea es un Dato",
+        "body": "El color del equipo viaja por --livery (crudo) y --livery-line (mezcla al 55% hacia la tinta: una librea casi negra jamás esconde una línea del gráfico). Ningún elemento de interfaz lee la librea; el acento dinámico está retirado.",
+        "section": "colors"
+      },
+      {
+        "name": "La Cifra es Mono",
+        "body": "Si es un número que el jugador compara o gasta, va en la pila mono con font-variant-numeric: tabular-nums. Inter nunca porta cifras del juego.",
+        "section": "typography"
+      },
+      {
+        "name": "The Grid Stays On Rule",
+        "body": "La rejilla de construcción se ve en el shell de TODA la app, bajo cualquier tema. Ninguna superficie del mundo puede taparla con un fondo opaco salvo mástiles, barra móvil y lo que flota (menús, avisos, overlays). El canvas de la carrera es transparente: la trama se ve alrededor del asfalto.",
+        "section": "layout"
+      },
+      {
+        "name": "La Mesa Plana",
+        "body": "Nada se levanta del plano con sombra para pedir atención; la atención la da el volt. Las capas que FLOTAN (menús, avisos, overlays de resultados/gomas/presentación, bandera) sí llevan la caída única del mundo: existen por encima del plano.",
+        "section": "elevation"
+      }
     ],
     "dos": [
       "Do mantener la rejilla 16/80 px visible en el shell de cada pantalla; los módulos se enmarcan a 1px SOBRE ella, no la tapan.",

@@ -3,6 +3,7 @@ import { buildRaceStateFromRoster } from './race-builder';
 import { makeRng } from './rng';
 import { Roster, TeamEntry } from './roster';
 import { createDefaultCareer } from './career';
+import { buildPitLane } from './tracks-generator';
 
 // ============================================================
 // TEST GRID: deterministic demo roster (fixed seed) used by the
@@ -12,7 +13,7 @@ import { createDefaultCareer } from './career';
 
 const TEST_SEED = 20260926;
 
-function buildTestRoster(): Roster {
+export function buildTestRoster(): Roster {
   const rng = makeRng(TEST_SEED);
   const rand = (min: number, max: number): number => min + rng() * (max - min);
 
@@ -75,14 +76,16 @@ export function buildTestRaceState(): RaceState {
 // The original placeholder oval: kept so harness results stay
 // comparable across phases (the real game uses generated tracks).
 function buildTestTrack(): Track {
+  const path = Array.from({ length: 12 }, (_, i) => {
+    const angle = (i / 12) * Math.PI * 2;
+    return { x: 0.5 + Math.cos(angle) * 0.35, y: 0.5 + Math.sin(angle) * 0.25 };
+  });
   return {
     id: 'test-oval',
     name: 'Test Oval',
     totalLaps: 40,
-    path: Array.from({ length: 12 }, (_, i) => {
-      const angle = (i / 12) * Math.PI * 2;
-      return { x: 0.5 + Math.cos(angle) * 0.35, y: 0.5 + Math.sin(angle) * 0.25 };
-    }),
+    path,
+    pitLane: buildPitLane(path, 'in'),
     overtakeDifficulty: 0.5,
     tyreDegradationFactor: 1.0,
     pitLaneTimeLoss: 22,

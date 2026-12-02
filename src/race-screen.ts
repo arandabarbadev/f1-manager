@@ -132,6 +132,11 @@ export function createRaceScreen(
     <div class="race-body">
       <div class="track-wrap">
         <canvas class="track-canvas"></canvas>
+        <div class="zoom-group" role="group" aria-label="Zoom de la carrera">
+          <button type="button" class="btn zoom-btn zoom-in" aria-label="Acercar">+</button>
+          <button type="button" class="btn zoom-btn zoom-out" aria-label="Alejar">−</button>
+          <button type="button" class="btn zoom-btn zoom-fit" aria-label="Ver el circuito entero">⤢</button>
+        </div>
         <div class="start-lights hidden">
           <div class="lights-row">
             <span class="light"></span><span class="light"></span><span class="light"></span><span class="light"></span><span class="light"></span>
@@ -194,9 +199,9 @@ export function createRaceScreen(
 
   const canvas = root.querySelector<HTMLCanvasElement>('.track-canvas')!;
   const ctx = canvas.getContext('2d')!;
-  // The track is static during a race: draw it once to an offscreen layer.
-  const trackLayer = document.createElement('canvas');
-  const layerCtx = trackLayer.getContext('2d')!;
+  // Spec 034: the track is vector geometry (Path2D in world coords)
+  // stroked every frame — a bitmap would blur under the zoom camera
+  // while the cars stayed crisp.
   const overlayEl = root.querySelector<HTMLElement>('.results-overlay')!;
   const resultsListEl = root.querySelector<HTMLElement>('.results-list')!;
   const financeListEl = root.querySelector<HTMLElement>('.finance-list')!;
@@ -272,25 +277,102 @@ export function createRaceScreen(
   themeBtn.addEventListener('click', () => {
     toggleTheme();
   });
-  // The cached track layer uses theme colors: repaint on theme change.
+  // The vector track reads theme colors at stroke time (per frame,
+  // from the cached palette): a theme flip just drops the cache.
   onThemeChange(() => {
     themeBtn.textContent = themeButtonLabel();
-    drawTrackLayer();
+    trackPalette = null; // fix 6: rebuilt lazily on the next paint
   });
+
+  // ---- Spec 034: zoom gestures + controls (FR-007..010) ----
+  // Pinch (two pointers, mobile-first), drag (one pointer) and wheel
+  // (desktop), all ABOUT the fingers/cursor; +/−/«ver todo» buttons
+  // for everyone. The canvas owns its gestures (touch-action: none in
+  // the CSS) — the tower and the controls outside it keep theirs.
+  const zoomInBtn = root.querySelector<HTMLButtonElement>('.zoom-in')!;
+  const zoomOutBtn = root.querySelector<HTMLButtonElement>('.zoom-out')!;
+  const zoomFitBtn = root.querySelector<HTMLButtonElement>('.zoom-fit')!;
+  const canvasPoint = (e: PointerEvent | WheelEvent): { x: number; y: number } => {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = canvas.width / Math.max(1e-6, rect.width);
+    return { x: (e.clientX - rect.left) * dpr, y: (e.clientY - rect.top) * dpr };
+  };
+  zoomInBtn.addEventListener('click', () => zoomAt(canvas.width / 2, canvas.height / 2, 1.5));
+  zoomOutBtn.addEventListener('click', () => zoomAt(canvas.width / 2, canvas.height / 2, 1 / 1.5));
+  zoomFitBtn.addEventListener('click', () => {
+    // Direct jump, no transition: calm by default (reduced motion too).
+    cam = { scale: 1, cx: 0.5, cy: 0.5 };
+  });
+
+  const activePointers = new Map<number, { x: number; y: number }>();
+  canvas.addEventListener(
+    'pointerdown',
+    (e) => {
+      canvas.setPointerCapture(e.pointerId);
+      activePointers.set(e.pointerId, canvasPoint(e));
+    }
+  );
+  canvas.addEventListener('pointermove', (e) => {
+    if (!activePointers.has(e.pointerId)) return;
+    const cur = canvasPoint(e);
+    if (activePointers.size === 1) {
+      // Drag to pan (FR-008).
+      const prev = activePointers.get(e.pointerId)!;
+      activePointers.set(e.pointerId, cur);
+      const k = cam.scale * view.s;
+      cam.cx -= (cur.x - prev.x) / k;
+      cam.cy -= (cur.y - prev.y) / k;
+      clampCam();
+      return;
+    }
+    if (activePointers.size === 2) {
+      // Pinch: zoom about the fingers' midpoint, then follow its drag.
+      const ids = [...activePointers.keys()];
+      const otherId = e.pointerId === ids[0] ? ids[1] : ids[0];
+      const prevSelf = activePointers.get(e.pointerId)!;
+      const prevOther = activePointers.get(otherId)!;
+      activePointers.set(e.pointerId, cur);
+      const prevMid = { x: (prevSelf.x + prevOther.x) / 2, y: (prevSelf.y + prevOther.y) / 2 };
+      const prevDist = Math.max(1e-6, Math.hypot(prevSelf.x - prevOther.x, prevSelf.y - prevOther.y));
+      const mid = { x: (cur.x + prevOther.x) / 2, y: (cur.y + prevOther.y) / 2 };
+      const dist = Math.max(1e-6, Math.hypot(cur.x - prevOther.x, cur.y - prevOther.y));
+      zoomAt(mid.x, mid.y, dist / prevDist);
+      const k = cam.scale * view.s;
+      cam.cx -= (mid.x - prevMid.x) / k;
+      cam.cy -= (mid.y - prevMid.y) / k;
+      clampCam();
+    }
+  });
+  const endPointer = (e: PointerEvent): void => {
+    activePointers.delete(e.pointerId);
+  };
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener(
+    'wheel',
+    (e) => {
+      e.preventDefault(); // the page never scrolls from the canvas
+      const p = canvasPoint(e);
+      zoomAt(p.x, p.y, Math.pow(1.0015, -e.deltaY));
+    },
+    { passive: false }
+  );
 
   // Spec 017: generic notice hub, floating over the track. The race
   // uses it for mechanical retirements; the component itself is
   // screen-agnostic (see notices.ts).
   const notices = createNoticeHub(root.querySelector<HTMLElement>('.track-wrap')!);
 
-  // Mutable screen state (rebuilt on restart).
+  // Mutable screen state (rebuilt on restart). setup() builds the pit
+  // geometry and paths for the first render (and on every restart);
+  // calling buildPitGeom here would hit its own TDZ (declared below).
   let state = buildInitialState();
   let sampler: TrackSampler = buildTrackSampler(state.track.path);
   // Phase 7 smooth motion: prevLapProgress/prevLap of each car from the
   // PREVIOUS tick, kept here in the render layer only — the engine's
   // RaceCarState stays untouched. The rendered position interpolates
   // between prev and current with alpha = timeSinceLastTick / tickMs.
-  const shadow = new Map<string, { lap: number; progress: number }>();
+  const shadow = new Map<string, { lap: number; progress: number; pitTimer: number }>();
   let lastTickAt = performance.now();
   let clockSec = 0;
   let finished = false;
@@ -487,7 +569,11 @@ export function createRaceScreen(
 
   function snapshotShadow(): void {
     for (const car of state.cars) {
-      shadow.set(car.driverId, { lap: car.currentLap, progress: car.lapProgress });
+      shadow.set(car.driverId, {
+        lap: car.currentLap,
+        progress: car.lapProgress,
+        pitTimer: car.pitTimerSec,
+      });
     }
   }
 
@@ -497,6 +583,7 @@ export function createRaceScreen(
     state = buildInitialState();
     state.simTimeMultiplier = 1; // start slow, the player speeds up at will
     sampler = buildTrackSampler(state.track.path);
+    buildPitGeom();
     shadow.clear();
     snapshotShadow();
     pendingPit = new Set<string>();
@@ -541,11 +628,16 @@ export function createRaceScreen(
     resize();
   }
 
-  // ---- Track drawing (offscreen layer) ----
+  // ---- Track drawing (vector, stroked under the camera) ----
+  // (Finish-review fix 5: the offscreen bitmap layer and the fit
+  // offsets ox/oy are gone — the track is Path2D geometry.)
 
-  let view = { ox: 0, oy: 0, s: 1 };
-  // Road width in px, set while drawing the layer: the lateral
-  // offset is a fraction of it.
+  let view = { s: 1 };
+  // The circuit's world bounds, recomputed in computeView: the
+  // camera's pan leash (fix 2) clamps against the real content.
+  let worldBounds = { minX: 0, maxX: 1, minY: 0, maxY: 1 };
+  // Road width in px at fit scale, set while building the paths: the
+  // lateral offset is a fraction of it.
   let roadWidthPx = 40;
 
   // Spec 012: unit tangent of the track at lap fraction t.
@@ -594,14 +686,140 @@ export function createRaceScreen(
   // Spec 012/014: screen point of a car, offset laterally from the
   // centerline by its lateral (up to ±42% of the road width).
   function carScreenPoint(car: RaceCarState, alpha: number): Point {
-    const sh = shadow.get(car.driverId) ?? { lap: car.currentLap, progress: car.lapProgress };
+    // Spec 034: a pitting car rides the pit pocket (FR-004) — the
+    // engine froze its lapProgress at the line, the render walks the
+    // lane instead (research R4, mapping in data-model §4).
+    if (car.status === 'inPit') return pitScreenPoint(car, alpha);
+    const sh = shadow.get(car.driverId) ?? { lap: car.currentLap, progress: car.lapProgress, pitTimer: 0 };
     const prevTotal = sh.lap + sh.progress;
     const currTotal = car.currentLap + car.lapProgress;
     const total = prevTotal + (currTotal - prevTotal) * alpha;
-    const base = toPx(sampler.pointAt(total));
+    const base = camPx(sampler.pointAt(total));
     const tan = tangentAt(total);
-    const off = (lateralByCar.get(car.driverId) ?? 0) * roadWidthPx * 0.42;
+    const off = (lateralByCar.get(car.driverId) ?? 0) * roadWidthPx * cam.scale * 0.42;
     return { x: base.x + -tan.y * off, y: base.y + tan.x * off };
+  }
+
+  // ---- Spec 034: the pit pocket as a drivable lane ----
+  // The pocket is geometry DERIVED from the track (tracks-generator,
+  // both ends on the S/F line). We precompute its arc lengths and
+  // each team's box position ON that arc; a pitting car then walks
+  // the arc: entry leg (0..20%), parked at its box (20..80% — the
+  // engine's pitTimerSec standing still), exit leg (80..100%).
+  // Pure render: lapProgress, laps and timings stay the engine's.
+
+  let pitArc: { cum: number[]; total: number } = { cum: [0], total: 0 };
+  let pitBoxByTeam = new Map<string, { frac: number; angle: number; point: Point }>();
+
+  function buildPitGeom(): void {
+    const lane = state.track.pitLane.path;
+    const cum = [0];
+    for (let i = 1; i <= lane.length; i++) {
+      const a = lane[(i - 1) % lane.length];
+      const b = lane[i % lane.length];
+      cum.push(cum[i - 1] + Math.hypot(b.x - a.x, b.y - a.y));
+    }
+    pitArc = { cum, total: cum[lane.length] };
+    pitBoxByTeam = new Map();
+    state.teams.forEach((team, teamIndex) => {
+      const slot = state.track.pitLane.boxes[teamIndex % state.track.pitLane.boxes.length];
+      // Exact projection of the slot point onto the lane polyline
+      // (finish-review fix 3): the old nearest-VERTEX lookup snapped
+      // to the closest sample, up to ~0.003 world off — a ~20px jump
+      // at 4x exactly when the car parks. Project onto every segment
+      // and take the true minimum.
+      let bestFrac = 0;
+      let bestD2 = Infinity;
+      for (let i = 0; i < lane.length; i++) {
+        const a = lane[i];
+        const b = lane[(i + 1) % lane.length];
+        const abx = b.x - a.x;
+        const aby = b.y - a.y;
+        const len2 = abx * abx + aby * aby || 1e-12;
+        let u = ((slot.point.x - a.x) * abx + (slot.point.y - a.y) * aby) / len2;
+        u = Math.max(0, Math.min(1, u));
+        const qx = a.x + abx * u;
+        const qy = a.y + aby * u;
+        const d2 = (slot.point.x - qx) ** 2 + (slot.point.y - qy) ** 2;
+        if (d2 < bestD2) {
+          bestD2 = d2;
+          bestFrac = (cum[i] + Math.sqrt(len2) * u) / Math.max(1e-9, pitArc.total);
+        }
+      }
+      const at = pitLanePoint(bestFrac);
+      const ahead = pitLanePoint(Math.min(1, bestFrac + 0.02));
+      pitBoxByTeam.set(team.id, {
+        frac: bestFrac,
+        angle: Math.atan2(ahead.y - at.y, ahead.x - at.x),
+        point: slot.point,
+      });
+    });
+  }
+
+  // World point at an arc fraction of the lane (0 = the S/F anchor).
+  function pitLanePoint(frac: number): Point {
+    const lane = state.track.pitLane.path;
+    const target = ((frac % 1) + 1) % 1 * pitArc.total;
+    const n = lane.length;
+    for (let i = 1; i <= n; i++) {
+      if (pitArc.cum[i] >= target || i === n) {
+        const segLen = pitArc.cum[i] - pitArc.cum[i - 1] || 1;
+        const u = (target - pitArc.cum[i - 1]) / segLen;
+        const a = lane[(i - 1) % n];
+        const b = lane[i % n];
+        return { x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u };
+      }
+    }
+    return lane[0];
+  }
+
+  function pitScreenPoint(car: RaceCarState, alpha: number): Point {
+    const initial = car.pitLaneTimeOverrideSec ?? state.track.pitLaneTimeLoss;
+    const sh = shadow.get(car.driverId) ?? { lap: 0, progress: 0, pitTimer: car.pitTimerSec };
+    const prev = 1 - Math.min(initial, sh.pitTimer) / initial;
+    const curr = 1 - Math.min(initial, car.pitTimerSec) / initial;
+    const prog = Math.max(0, Math.min(1, prev + (curr - prev) * alpha));
+    const box = pitBoxByTeam.get(car.teamId) ?? { frac: 0.5, angle: 0, point: state.track.pitLane.path[0] };
+    const ease = (t: number): number => t * t * (3 - 2 * t);
+
+    let world: Point;
+    if (prog < 0.2) {
+      // Entry: anchor -> box along the lane's arc.
+      const f = ease(prog / 0.2) * box.frac;
+      world = pitLanePoint(f);
+    } else if (prog <= 0.8) {
+      // Parked at the team box; two cars of the same team stop in
+      // tandem rather than stacking on one point.
+      world = box.point;
+      const mates = state.cars.filter((c) => c.teamId === car.teamId && c.status === 'inPit');
+      const k = mates.indexOf(car);
+      if (k > 0) {
+        world = {
+          x: world.x + Math.cos(box.angle) * k * 0.012,
+          y: world.y + Math.sin(box.angle) * k * 0.012,
+        };
+      }
+    } else {
+      // Exit: box -> end of the lane (which returns to the line).
+      const u = ease((prog - 0.8) / 0.2);
+      world = pitLanePoint(box.frac + (1 - box.frac) * u);
+    }
+    return camPx(world);
+  }
+
+  // Heading (radians) of a car on the pit lane at the same progress —
+  // the direction it travels the arc (for the zoomed car body).
+  function pitHeading(car: RaceCarState, alpha: number): number {
+    const initial = car.pitLaneTimeOverrideSec ?? state.track.pitLaneTimeLoss;
+    const sh = shadow.get(car.driverId) ?? { lap: 0, progress: 0, pitTimer: car.pitTimerSec };
+    const prev = 1 - Math.min(initial, sh.pitTimer) / initial;
+    const curr = 1 - Math.min(initial, car.pitTimerSec) / initial;
+    const prog = Math.max(0, Math.min(1, prev + (curr - prev) * alpha));
+    const box = pitBoxByTeam.get(car.teamId);
+    const frac = prog < 0.2 ? (prog / 0.2) * (box?.frac ?? 0.5) : box && prog <= 0.8 ? box.frac : 1;
+    const a = pitLanePoint(Math.max(0, frac - 0.01));
+    const b = pitLanePoint(Math.min(1, frac + 0.01));
+    return Math.atan2(b.y - a.y, b.x - a.x);
   }
 
   // Spec 012: F1 start lights — 5 red lights, one by one, then all
@@ -761,7 +979,53 @@ export function createRaceScreen(
     }
   }
 
-  const toPx = (p: Point): Point => ({ x: p.x * view.s + view.ox, y: p.y * view.s + view.oy });
+  // (The old fit-only toPx transform is gone: camPx IS the fit
+  // transform at the default camera — same mapping, one function.)
+
+  // ---- Spec 034: the race camera (FR-007..010) ----
+  // scale 1 + the circuit's center IS today's fit view, so the
+  // default look does not change by one pixel. Zoom/pinch move scale
+  // and the center; pan is leashed so the circuit never leaves the
+  // view: the window's edge may only reach the circuit's edge
+  // (finish-review fix 2 — per-axis content-edge clamp computed from
+  // the real track bounds, not a fixed world constant).
+  let cam = { scale: 1, cx: 0.5, cy: 0.5 };
+  const CAM_MAX = 8;
+  const camPx = (p: Point): Point => ({
+    x: canvas.width / 2 + (p.x - cam.cx) * cam.scale * view.s,
+    y: canvas.height / 2 + (p.y - cam.cy) * cam.scale * view.s,
+  });
+  const camToWorld = (px: number, py: number): Point => ({
+    x: cam.cx + (px - canvas.width / 2) / (cam.scale * view.s),
+    y: cam.cy + (py - canvas.height / 2) / (cam.scale * view.s),
+  });
+  function clampCam(): void {
+    cam.scale = Math.max(1, Math.min(CAM_MAX, cam.scale));
+    // Per-axis slack = |circuitHalf − windowHalfWorld|: at fit the
+    // pan only reaches into the empty margin; zoomed in, the window
+    // can roam until its edge touches the circuit's edge — never
+    // past it, so the circuit can't walk off screen.
+    const k = cam.scale * view.s;
+    const winX = canvas.width / 2 / k;
+    const winY = canvas.height / 2 / k;
+    const cX = (worldBounds.minX + worldBounds.maxX) / 2;
+    const cY = (worldBounds.minY + worldBounds.maxY) / 2;
+    const slackX = Math.abs((worldBounds.maxX - worldBounds.minX) / 2 - winX);
+    const slackY = Math.abs((worldBounds.maxY - worldBounds.minY) / 2 - winY);
+    cam.cx = Math.max(cX - slackX, Math.min(cX + slackX, cam.cx));
+    cam.cy = Math.max(cY - slackY, Math.min(cY + slackY, cam.cy));
+  }
+  // Zoom by `factor` keeping the world point under the given canvas
+  // pixel (in DEVICE px) stationary.
+  function zoomAt(px: number, py: number, factor: number): void {
+    const before = camToWorld(px, py);
+    cam.scale *= factor;
+    clampCam();
+    const after = camToWorld(px, py);
+    cam.cx += before.x - after.x;
+    cam.cy += before.y - after.y;
+    clampCam();
+  }
 
   function computeView(): void {
     const pts = sampler.polyline();
@@ -775,70 +1039,153 @@ export function createRaceScreen(
       if (p.y < minY) minY = p.y;
       if (p.y > maxY) maxY = p.y;
     }
+    worldBounds = { minX, maxX, minY, maxY }; // camera leash (fix 2)
     const w = canvas.width;
     const h = canvas.height;
     const margin = 0.07 * Math.min(w, h);
     const sx = (w - 2 * margin) / Math.max(1e-6, maxX - minX);
     const sy = (h - 2 * margin) / Math.max(1e-6, maxY - minY);
     view.s = Math.min(sx, sy);
-    view.ox = (w - (maxX - minX) * view.s) / 2 - minX * view.s;
-    view.oy = (h - (maxY - minY) * view.s) / 2 - minY * view.s;
+    // (Finish-review fix 5: the old fit offsets ox/oy died with the
+    // bitmap toPx era — camPx centers on the camera, not on ox/oy.)
   }
 
-  function drawTrackLayer(): void {
-    const w = trackLayer.width;
-    const h = trackLayer.height;
-    layerCtx.clearRect(0, 0, w, h);
-    // Spec 018: thinner road (6% of the canvas' short side) so
-    // parallel sections read as separate ribbons (the lateral roam is
-    // a fraction of the width, so it scales along), and a WHITE edge
-    // line around the asphalt with a dark halo outside — the border
-    // says where the track ends in both themes.
+  // ---- Spec 034: vector track, stroked per frame under the camera ----
+  // Widths are FIT-SCALE pixels (road = 6% of the canvas' short side,
+  // spec 018: parallel sections read as separate ribbons; white edge
+  // + dark halo say where the track ends in both themes), held in
+  // world units and magnified by the camera transform — the paint is
+  // world-true (finish-review fix 1): asphalt, lane, S/F line, box
+  // ticks, cars and lateral roam all scale together, and being
+  // vector geometry the stroke stays crisp at any zoom.
+  let trackLoop = new Path2D();
+  let lanePath = new Path2D();
+  let sfPath = new Path2D();
+  let boxTicks: { x: number; y: number; angle: number; color: string }[] = [];
+  let trackWidths = { road: 40, edge: 3, halo: 2, lane: 12, sf: 4 };
+
+  // Finish-review fix 6: one palette read per THEME, not per car per
+  // frame (the old per-car getComputedStyle could hit ~40+ layout
+  // reads every frame with 20 cars under zoom). Invalidated on theme
+  // change; every painter shares the same cache.
+  interface TrackPalette {
+    asphalt: string;
+    halo: string;
+    start: string;
+    outline: string;
+    dim: string;
+  }
+  let trackPalette: TrackPalette | null = null;
+  function readPalette(): TrackPalette {
+    if (!trackPalette) {
+      const styles = getComputedStyle(document.documentElement);
+      const v = (name: string): string => styles.getPropertyValue(name).trim();
+      trackPalette = {
+        asphalt: v('--track-asphalt'),
+        halo: v('--track-halo'),
+        start: v('--track-start'),
+        outline: v('--car-outline'),
+        dim: v('--dim'),
+      };
+    }
+    return trackPalette;
+  }
+
+  function buildTrackPaths(): void {
+    const w = canvas.width;
+    const h = canvas.height;
     const roadWidth = Math.max(10, 0.06 * Math.min(w, h));
     const edgeWidth = Math.max(2, roadWidth * 0.09);
     const haloWidth = Math.max(2, roadWidth * 0.06);
     roadWidthPx = roadWidth; // lateral offsets are a fraction of it
-    // Track colors follow the active theme (light/dark).
-    const cssVar = (name: string): string =>
-      getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-
-    const strokeLoop = (width: number, color: string): void => {
-      layerCtx.beginPath();
-      const pts = sampler.polyline();
-      pts.forEach((p, i) => {
-        const q = toPx(p);
-        if (i === 0) layerCtx.moveTo(q.x, q.y);
-        else layerCtx.lineTo(q.x, q.y);
-      });
-      layerCtx.closePath();
-      layerCtx.lineWidth = width;
-      layerCtx.strokeStyle = color;
-      layerCtx.lineJoin = 'round';
-      layerCtx.lineCap = 'round';
-      layerCtx.stroke();
+    trackWidths = {
+      road: roadWidth,
+      edge: edgeWidth,
+      halo: haloWidth,
+      lane: Math.max(3, roadWidth * 0.34),
+      sf: 4,
     };
 
-    strokeLoop(roadWidth + edgeWidth * 2 + haloWidth, cssVar('--track-halo'));
-    strokeLoop(roadWidth + edgeWidth * 2, '#ffffff'); // the white edge itself
-    strokeLoop(roadWidth, cssVar('--track-asphalt'));
-    // Spec 014: no center guide line anymore — the cars roam the
-    // full width, a painted centerline read as a slot-car rail.
+    trackLoop = new Path2D();
+    sampler.polyline().forEach((p, i) => (i === 0 ? trackLoop.moveTo(p.x, p.y) : trackLoop.lineTo(p.x, p.y)));
+    trackLoop.closePath();
+    // Spec 014: no center guide line — the cars roam the full width.
 
-    // Start/finish line across the track at t = 0.
-    const a = toPx(sampler.pointAt(0.998));
-    const b = toPx(sampler.pointAt(0.002));
-    const mid = toPx(sampler.pointAt(0));
+    // Spec 034 (FR-003): the pit pocket — a service ribbon with its
+    // own thin white edges, clearly narrower than the track, plus
+    // the 10 team boxes as colored ticks (team color = data, like
+    // the liveries — never interface chrome).
+    lanePath = new Path2D();
+    state.track.pitLane.path.forEach((p, i) =>
+      i === 0 ? lanePath.moveTo(p.x, p.y) : lanePath.lineTo(p.x, p.y)
+    );
+    lanePath.closePath();
+
+    boxTicks = state.track.pitLane.boxes.map((slot) => {
+      const team = state.teams[slot.teamIndex % state.teams.length];
+      const geom = pitBoxByTeam.get(team.id);
+      return { x: slot.point.x, y: slot.point.y, angle: geom ? geom.angle : 0, color: team.color };
+    });
+
+    // Start/finish line across the track at t = 0 (world units).
+    const a = sampler.pointAt(0.998);
+    const b = sampler.pointAt(0.002);
+    const mid = sampler.pointAt(0);
     const dx = b.x - a.x;
     const dy = b.y - a.y;
     const len = Math.hypot(dx, dy) || 1;
-    const nx = -dy / len;
-    const ny = dx / len;
-    layerCtx.beginPath();
-    layerCtx.moveTo(mid.x + nx * roadWidth * 0.55, mid.y + ny * roadWidth * 0.55);
-    layerCtx.lineTo(mid.x - nx * roadWidth * 0.55, mid.y - ny * roadWidth * 0.55);
-    layerCtx.lineWidth = 4;
-    layerCtx.strokeStyle = cssVar('--track-start');
-    layerCtx.stroke();
+    const half = (0.55 * roadWidth) / view.s;
+    sfPath = new Path2D();
+    sfPath.moveTo(mid.x + (-dy / len) * half, mid.y + (dx / len) * half);
+    sfPath.lineTo(mid.x - (-dy / len) * half, mid.y - (dx / len) * half);
+  }
+
+  function strokeTrackVector(): void {
+    const p = readPalette();
+    // Finish-review fix 1: paint is WORLD-TRUE — the widths live in
+    // world units and the camera transform magnifies them, exactly
+    // like the cars and the lateral roam. At scale 1 this is
+    // pixel-identical to the old fit view (k = view.s there).
+    const px = (v: number): number => v / view.s;
+    const { road, edge, halo, lane, sf } = trackWidths;
+    ctx.save();
+    ctx.translate(canvas.width / 2, canvas.height / 2);
+    ctx.scale(cam.scale * view.s, cam.scale * view.s);
+    ctx.translate(-cam.cx, -cam.cy);
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+
+    ctx.lineWidth = px(road + edge * 2 + halo);
+    ctx.strokeStyle = p.halo;
+    ctx.stroke(trackLoop);
+    ctx.lineWidth = px(road + edge * 2);
+    ctx.strokeStyle = '#ffffff'; // the white edge itself
+    ctx.stroke(trackLoop);
+    ctx.lineWidth = px(road);
+    ctx.strokeStyle = p.asphalt;
+    ctx.stroke(trackLoop);
+
+    ctx.lineWidth = px(lane + Math.max(1.5, lane * 0.22)); // service-road edges
+    ctx.strokeStyle = '#ffffff';
+    ctx.stroke(lanePath);
+    ctx.lineWidth = px(lane);
+    ctx.strokeStyle = p.asphalt;
+    ctx.stroke(lanePath);
+
+    const bl = lane / view.s; // box tick size, world units (magnifies too)
+    for (const t of boxTicks) {
+      ctx.save();
+      ctx.translate(t.x, t.y);
+      ctx.rotate(t.angle);
+      ctx.fillStyle = t.color;
+      ctx.fillRect(-bl * 0.5, -bl * 0.75, bl, bl * 1.5);
+      ctx.restore();
+    }
+
+    ctx.lineWidth = px(sf);
+    ctx.strokeStyle = p.start;
+    ctx.stroke(sfPath);
+    ctx.restore();
   }
 
   function resize(): void {
@@ -846,10 +1193,18 @@ export function createRaceScreen(
     const dpr = window.devicePixelRatio || 1;
     canvas.width = Math.max(120, Math.round(rect.width * dpr));
     canvas.height = Math.max(120, Math.round(rect.height * dpr));
-    trackLayer.width = canvas.width;
-    trackLayer.height = canvas.height;
     computeView();
-    drawTrackLayer();
+    clampCam();
+    // Debug hook for headless evidence (calibrate-sf): position the
+    // camera without gestures. Dev tooling only — the game never sets
+    // this; nothing else reads it.
+    const hook = (window as unknown as { __calibCam?: { scale: number; cx: number; cy: number } })
+      .__calibCam;
+    if (hook) {
+      cam = { scale: hook.scale, cx: hook.cx, cy: hook.cy };
+      clampCam();
+    }
+    buildTrackPaths();
   }
 
   // ---- Simulation loop (own interval, decoupled from rendering) ----
@@ -964,7 +1319,7 @@ export function createRaceScreen(
       resize();
     }
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(trackLayer, 0, 0);
+    strokeTrackVector();
     if (!intro.active) advanceLights(now);
     updateLaterals(now);
     const alpha = Math.min(1, (now - lastTickAt) / TICK_MS);
@@ -1037,15 +1392,93 @@ export function createRaceScreen(
     ctx.textAlign = 'start';
   }
 
-  function drawCars(alpha: number): void {
-    // Positions interpolate between the last two ticks (alpha) and
+  // Spec 034: heading of a car in radians — along the racing line or
+  // along the pit lane's direction of travel.
+  function carHeading(car: RaceCarState, alpha: number): number {
+    if (car.status === 'inPit') return pitHeading(car, alpha);
+    const sh = shadow.get(car.driverId) ?? { lap: car.currentLap, progress: car.lapProgress, pitTimer: 0 };
+    const prevTotal = sh.lap + sh.progress;
+    const currTotal = car.currentLap + car.lapProgress;
+    const total = prevTotal + (currTotal - prevTotal) * alpha;
+    const tan = tangentAt(total);
+    return Math.atan2(tan.y, tan.x);
+  }
+
+  // Spec 034 (FR-008): the close-up car — oriented body in the team's
+  // livery color with dark wheels, a front wing bar and the dorsal.
+  // The livery is DATA (chips, cars, boxes): it never tints chrome.
+  function drawCarBody(
+    p: Point,
+    ang: number,
+    r: number,
+    color: string,
+    player: boolean,
+    dorsal: string
+  ): void {
+    const outline = readPalette().outline; // cached (fix 6)
+    const rr = r * cam.scale; // screen-true radius
+    const L = rr * 2.6;
+    const W = rr * 1.35;
+    const ink = '#101114';
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(ang);
+    // Wheels first (they peek from under the body).
+    ctx.fillStyle = ink;
+    for (const [wx, wy] of [
+      [-L * 0.3, -W * 0.62],
+      [-L * 0.3, W * 0.62],
+      [L * 0.28, -W * 0.62],
+      [L * 0.28, W * 0.62],
+    ] as const) {
+      ctx.beginPath();
+      ctx.arc(wx, wy, rr * 0.3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // Front wing bar.
+    ctx.fillRect(L * 0.5 - rr * 0.2, -W * 0.78, rr * 0.24, W * 1.56);
+    // Body. (roundRect's lib.dom typing is missing on this TS
+    // version; the runtime guard already covers older browsers.)
+    ctx.beginPath();
+    if (typeof (ctx as unknown as { roundRect?: unknown }).roundRect === 'function') {
+      (ctx as unknown as { roundRect: (x: number, y: number, w: number, h: number, r: number) => void }).roundRect(
+        -L / 2,
+        -W / 2,
+        L,
+        W,
+        rr * 0.34
+      );
+    } else {
+      ctx.rect(-L / 2, -W / 2, L, W);
+    }
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.lineWidth = Math.max(1.5, rr * 0.12);
+    ctx.strokeStyle = player ? '#ffd700' : outline;
+    ctx.stroke();
+    // The dorsal rides along the body (spec 015: number INSIDE).
+    if (dorsal) {
+      ctx.font = `bold ${Math.max(9, Math.round(rr))}px system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineWidth = Math.max(1.2, rr * 0.12);
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.8)';
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeText(dorsal, -rr * 0.25, 0);
+      ctx.fillText(dorsal, -rr * 0.25, 0);
+      ctx.textAlign = 'start';
+      ctx.textBaseline = 'alphabetic';
+    }
+    ctx.restore();
+  }
+
+  function drawCars(alpha: number): void {    // Positions interpolate between the last two ticks (alpha) and
     // carry the lateral offset from racing-line (spec 012).
     const r = carRadius();
     const sorted = [...state.cars].sort((a, b) => b.position - a.position);
+    const pal = readPalette(); // once per frame (fix 6)
     for (const car of sorted) {
       const p = carScreenPoint(car, alpha);
-      const cssVar = (name: string): string =>
-        getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
       if (car.status === 'dnf') {
         // Crashed/broken car: faded grey ghost on the track.
@@ -1054,28 +1487,42 @@ export function createRaceScreen(
         ctx.beginPath();
         ctx.arc(p.x, p.y, r * 0.8, 0, Math.PI * 2);
         ctx.globalAlpha = 0.3;
-        ctx.fillStyle = cssVar('--dim');
+        ctx.fillStyle = pal.dim;
         ctx.fill();
         ctx.globalAlpha = 1;
         continue;
       }
 
       ctx.beginPath();
-      ctx.arc(p.x, p.y, car.status === 'inPit' ? r * 0.75 : r, 0, Math.PI * 2);
+      // Spec 034 (FR-008): up close the dot becomes an oriented car —
+      // body in the team's livery color (data, never chrome), dark
+      // wheels, front wing and the dorsal along the side. The dot
+      // stays for the whole-circuit view (spec 015).
+      if (r * cam.scale >= 14) {
+        drawCarBody(
+          p,
+          carHeading(car, alpha),
+          r,
+          teamById(car.teamId).color,
+          car.isPlayerControlled,
+          String(driverById(car.driverId).number ?? '')
+        );
+        continue;
+      }
+      // Spec 034: a pitting car rides the visible lane (FR-004) —
+      // full size and opacity, it is ON track business, not hiding.
+      ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
       ctx.fillStyle = teamById(car.teamId).color;
-      ctx.globalAlpha = car.status === 'inPit' ? 0.35 : 1;
       ctx.fill();
-      ctx.globalAlpha = 1;
       ctx.lineWidth = Math.max(1.2, r * 0.3);
-      ctx.strokeStyle = car.isPlayerControlled ? '#ffd700' : cssVar('--car-outline');
+      ctx.strokeStyle = car.isPlayerControlled ? '#ffd700' : pal.outline;
       ctx.stroke();
 
       // Spec 015: the race number lives INSIDE the car dot (spec 008
-      // drew it floating above). It scales with the effective radius
-      // (the dot shrinks in the pits); the dark outline is THIN so it
-      // rings the digits without drowning the team color, and the
-      // white fill stays readable over any color in both themes.
-      const rr = car.status === 'inPit' ? r * 0.75 : r;
+      // drew it floating above). The dark outline is THIN so it rings
+      // the digits without drowning the team color, and the white
+      // fill stays readable over any color in both themes.
+      const rr = r;
       const dorsal = String(driverById(car.driverId).number ?? '');
       if (dorsal) {
         ctx.font = `bold ${Math.max(9, Math.round(rr * 1.05))}px system-ui, sans-serif`;

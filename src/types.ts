@@ -71,6 +71,29 @@ export interface Track {
   overtakeDifficulty: number;
   tyreDegradationFactor: number;
   pitLaneTimeLoss: number;
+  // Spec 034: the pit lane as DERIVED geometry (never persisted —
+  // rebuilt deterministically on every load). A pocket anchored to
+  // the start/finish line: both ends ON the line, boxes alongside
+  // the start straight (research R4 — the engine enters pits at the
+  // line and freezes lapProgress, so anchoring both ends there keeps
+  // the car's journey continuous).
+  pitLane: PitLane;
+}
+
+export interface PitBoxSlot {
+  // 0..9, stable team order (one box per team).
+  teamIndex: number;
+  // Position along the pocket's box line (0..1) and its world point.
+  t: number;
+  point: { x: number; y: number };
+}
+
+export interface PitLane {
+  // Closed polyline of the pocket, world coordinates (0..1 space):
+  // starts and ends at path[0] (the S/F line).
+  path: { x: number; y: number }[];
+  // The 10 team boxes on the straight edge of the pocket.
+  boxes: PitBoxSlot[];
 }
 
 export interface RaceCarState {
