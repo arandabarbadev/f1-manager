@@ -60,6 +60,11 @@ Cuando una función cierra y se commitea, se sube y se despliega (push + GitHub 
 
 Motivo: las funciones 030-033 quedaron commiteadas pero sin publicar y la web servía la versión vieja; Rafa creyó que el diseño "no salía" (2026-11-16).
 
+### XIV. Los prompts largos, por fases
+Cuando Rafa manda un prompt largo —varias funciones seguidas o una lista grande de pasos—, el agente no lo ejecuta de una sentada. Primero lo parte en fases y dice cuáles son; después trabaja poco a poco, una fase por turno, cerrando cada una (verificado, evidencias según la regla IX, commit si toca) antes de pasar a la siguiente. Al cerrar una fase para y lo dice, para que Rafa revise o recorte antes de seguir, y con el cierre va el recordatorio de /compact o conversación nueva cuando toque (regla XI). La lista de fases pendientes vive en un archivo (spec, plan o tasks), no en la memoria del chat, para que una conversación nueva retome lo que falta sin perder nada.
+
+Motivo: un prompt largo hecho de golpe montaba una conversación gigante que se comía los tokens en una sola tirada, sin margen para revisar ni recortar a tiempo (2026-12-05).
+
 ## Lecciones aprendidas
 <!-- Reglas técnicas obligatorias para el plan y la implementación. -->
 
@@ -74,4 +79,4 @@ Si la app tiene service worker, el HTML se pide a la red primero y la caché sol
 - Esta constitución tiene prioridad sobre cualquier plan o tarea. Si el plan la incumple, se dice en el Constitution Check y se justifica o se corrige.
 - Cada vez que un error me cueste tiempo, se añade aquí como lección nueva y se sube la versión.
 
-**Versión**: 1.6.0 | **Ratificada**: 2026-10-04 | **Última enmienda**: 2026-11-16
+**Versión**: 1.7.0 | **Ratificada**: 2026-10-04 | **Última enmienda**: 2026-12-05
