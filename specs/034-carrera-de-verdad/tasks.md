@@ -201,7 +201,7 @@ controles del mundo; 20x + zoom sin tirones.
   actualización de `DESIGN.md` + `.impeccable/design.json`
   (controles de zoom como accionables; meta/carril/miniaturas como
   contenido del deporte) y finish review con veredicto
-- [ ] T024  Borrar la página de calibración temporal, commit único
+- [X] T024  Borrar la página de calibración temporal, commit único
   de la feature (histórico de la casa) y publicación (push + Pages,
   constitución XIII)
 

@@ -2,3 +2,7 @@ node_modules/
 dist/
 harness-out/
 src/firebase-config.ts
+# Tapón de redirección: vive en su propio repo (arandabarbadev/motorsport_manager)
+/redirects/
+# Config local del editor
+/.vscode/
