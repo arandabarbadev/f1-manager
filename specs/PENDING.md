@@ -48,14 +48,18 @@
       el pitSide declarado si la bolsa no despeja)
       → `specs/035-boxes-reales/research.md`
 
-## Fase 2 — Feature 035 «boxes-reales» (los 21 actuales)
+## Fase 2 — Feature 035 «boxes-reales» (los 21 actuales) ✅ CERRADA 2026-12-25
 
-- [ ] Cadena completa (spec → plan → tasks → implementar →
+- [x] Cadena completa (spec → plan → tasks → implementar →
       validar → evidencias, regla IX)
-- [ ] `pitSide` pasa a ser VINCULANTE: el self-fit puede ajustar
+- [x] `pitSide` pasa a ser VINCULANTE: el self-fit puede ajustar
       escala/tamaño, NUNCA voltear el lado; lados corregidos donde
       la investigación diga que el declarado no es el real
-- [ ] Commit único + push + Pages (regla XIII)
+      (AMPLITUD por hallazgo: la meta de Singapur recalibrada por
+      coordenadas GPS a su recta real — la 034 la tenía a mitad
+      de vuelta; bolsa adaptativa que nunca rodea la curva, antes
+      desbordaba en 12; auditoría visual de los 21 PASS)
+- [x] Commit único + push + Pages (regla XIII)
 
 ## Fase 3 — Feature 036 «calendario-2027»
 

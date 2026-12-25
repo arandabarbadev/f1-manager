@@ -28,6 +28,23 @@ método con el que la 034 calibró las 21 metas y que Rafa ratificó
   bolsa, NUNCA voltear el lado. Si nada cabe, se queda con la
   escala más despejada DEL LADO DECLADO.
 
+### R1-bis · Corrección del diagnóstico (hallazgo de implementación)
+
+La queja de Rafa en Singapur era la POSICIÓN, no solo el lado.
+La 034 calibró su meta en la fracción 0,53 del trazado (zona del
+Esplanade, 1,29087N 103,85241E) cuando la recta real de pits
+vive junto al Singapore Flyer, fracción ~0,96-0,00 de la traza:
+el pit building (1 Republic Blvd) cae en la fracción 0,969 y la
+traza EMPIEZA en la propia recta de meta. El carril nacía a
+mitad de vuelta — eso es el «donde te da la gana». Se recalibra
+sfFrac con coordenadas GPS reales + hoja de calibración. Además
+el self-fit sí volteaba el lado en 4 circuitos (Melbourne, Yeda,
+Montreal, Yas Marina — lo pilló el chequeo nuevo en rojo), y el
+suelo mínimo fijo del bolsín (0,055) lo sacaba de su recta en 12
+(peores Madrid 4,1× y Bakú 3,0×): lado vinculante + carril que
+vive en su recta. La auditoría visual de las 21 posiciones va en
+la evidencia de la feature (método 034: hoja contra mapa real).
+
 ## R2 · La tabla de los 24 (orden del calendario 2027)
 
 «Cal. visual» = se fija contra el mapa real con evidencia

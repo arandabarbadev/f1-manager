@@ -98,7 +98,7 @@ export const TRACK_REALITY: readonly TrackReality[] = [
   { slug: 'hungria', sfFrac: 0.52, pitSide: 'in' },
   { slug: 'zandvoort', sfFrac: 0.48, pitSide: 'in' },
   { slug: 'monza', sfFrac: 0.58, pitSide: 'in' },
-  { slug: 'singapur', sfFrac: 0.53, pitSide: 'out' },
+  { slug: 'singapur', sfFrac: 0, pitSide: 'out' }, // real S/F: the purpose-built straight by the Singapore Flyer (trace fraction 0 — recalibrated by GPS coordinates in spec 035; the old 0.53 sat mid-lap on the Esplanade)
   { slug: 'jerez', sfFrac: 0.57, pitSide: 'in' },
   { slug: 'austin', sfFrac: 0.38, pitSide: 'in' },
   { slug: 'mexico', sfFrac: 0.49, pitSide: 'in' },
@@ -275,6 +275,7 @@ const PIT_RAMP = 0.022; // lateral ramp length leaving the line (world units)
 const PIT_TIP_CLEAR = 0.01; // corridor kept clear before the return tip
 const PIT_CLEAR_MIN = 0.035; // lane center vs racing center (half-road + hair)
 const PIT_SCALES = [1, 0.75, 0.55]; // progressive shrink if a neighbor section crowds
+const PIT_POCKET_MIN = 0.042; // FR-008 (spec 035): the pocket may shrink below the old comfort floor to stay on its straight
 
 // Min distance from every lane point (outside the anchor ramp) to
 // the racing line — shared shape with the harness's "carril sano".
@@ -334,7 +335,10 @@ export function buildPitLane(
     return Math.atan2(b.y - a.y, b.x - a.x);
   };
   const h0 = heading(0.004);
-  let frac = 0.03;
+  // Start the walk at 0.008 (spec 035): the old 0.03 jump skipped
+  // past short pit straights entirely, so tiny real straights came
+  // out overestimated and the pocket paid for it.
+  let frac = 0.008;
   while (frac < 0.14) {
     const dh = Math.abs(((heading(frac) - h0 + Math.PI * 3) % (Math.PI * 2)) - Math.PI);
     if (dh > (25 * Math.PI) / 180) break;
@@ -354,7 +358,18 @@ export function buildPitLane(
     // straight. Scale shrinks only the pocket's LENGTH.
     const offset = PIT_OFFSET;
     const rampEnd = PIT_RAMP * scale;
-    const total = Math.max(0.055, Math.min(0.115, straightLen * 0.62) * scale);
+    // Spec 035 (FR-008): the pocket LIVES on the straight — it may
+    // shrink below the old comfort floor, but its tip never
+    // overruns the corner the walk found. Degenerate guard: a
+    // pocket shorter than its own ramp + tip-clear folds onto
+    // itself, so a tiny straight keeps the smallest sane teardrop
+    // (and flags its S/F position for the audit, see research).
+    const wanted = Math.min(0.115, straightLen * 0.62) * scale;
+    const fitLimit = straightLen * 0.78;
+    const total = Math.max(
+      Math.min(Math.max(wanted, PIT_POCKET_MIN * scale), fitLimit),
+      rampEnd + PIT_TIP_CLEAR * scale + 0.008
+    );
     const tip = total - PIT_TIP_CLEAR * scale;
     const at2 = (s: number, lat: number): { x: number; y: number } => ({
       x: p0.x + tx * s + nx * lat,
@@ -395,17 +410,19 @@ export function buildPitLane(
     return { path: pts, boxes };
   };
 
-  // Self-fit: preferred side at full size, then the other side, then
-  // smaller pockets on both sides. Deterministic; first that clears
-  // the racing ribbon wins, else the roomiest candidate is kept.
+  // Self-fit (spec 035): pitSide is BINDING — candidates are only
+  // ever built on the DECLARED side, progressively smaller; the
+  // first that clears the racing ribbon wins. If none clears, the
+  // roomiest DECLARED-side candidate is kept: better a small pocket
+  // on the real side than a perfect one on the wrong side (the old
+  // "try the other side" fallback painted four lanes — Melbourne,
+  // Yeda, Montreal, Yas Marina — wherever they happened to fit).
   const candidates: { lane: PitLane; clearance: number }[] = [];
   for (const scale of PIT_SCALES) {
-    for (const useSide of [side, side === 'in' ? 'out' : 'in'] as const) {
-      const lane = build(useSide, scale);
-      const clearance = pitClearance(path, lane);
-      if (clearance >= PIT_CLEAR_MIN) return lane;
-      candidates.push({ lane, clearance });
-    }
+    const lane = build(side, scale);
+    const clearance = pitClearance(path, lane);
+    if (clearance >= PIT_CLEAR_MIN) return lane;
+    candidates.push({ lane, clearance });
   }
   candidates.sort((a, b) => b.clearance - a.clearance);
   return candidates[0].lane;

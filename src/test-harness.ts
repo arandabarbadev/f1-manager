@@ -278,11 +278,57 @@ function tracksSelfCheck(lines: string[]): void {
   }
   expect(worstPit >= PIT_CLEAR, 'carril sano (peor ' + worstPitName + ' ' + worstPit.toFixed(3) + ' ≥ ' + PIT_CLEAR + ')');
 
+  // Spec 035: pitSide is BINDING — the drawn lane must live on the
+  // side its TRACK_REALITY entry declares. The expectation recomputes
+  // the geometry's own side math (tangent at the S/F line + circuit
+  // centroid, same cross-product sign buildPitLane uses), so a
+  // reintroduced "try the other side" fallback turns this red
+  // instantly (that flip is what put Singapore's lane "wherever it
+  // fit"). Probe point: a mid-corridor box, always away from the
+  // junction zone.
+  let sideFails = 0;
+  let sideFailNames: string[] = [];
+  for (let i = 0; i < ALL_TRACKS.length; i++) {
+    const t = ALL_TRACKS[i];
+    const p0 = t.path[0];
+    const pA = t.path[1];
+    const pB = t.path[t.path.length - 1];
+    let tx = pA.x - pB.x;
+    let ty = pA.y - pB.y;
+    const tl = Math.hypot(tx, ty) || 1;
+    tx /= tl;
+    ty /= tl;
+    let cx = 0;
+    let cy = 0;
+    for (const p of t.path) {
+      cx += p.x;
+      cy += p.y;
+    }
+    cx /= t.path.length;
+    cy /= t.path.length;
+    const towardCentroid = (cx - p0.x) * -ty + (cy - p0.y) * tx;
+    const expected = TRACK_REALITY[i].pitSide === 'in'
+      ? towardCentroid >= 0 ? 1 : -1
+      : towardCentroid >= 0 ? -1 : 1;
+    const probe = t.pitLane.boxes[5].point;
+    const actual = (probe.x - p0.x) * -ty + (probe.y - p0.y) * tx;
+    if (Math.sign(actual) !== expected) {
+      sideFails++;
+      sideFailNames.push(t.name);
+    }
+  }
+  expect(
+    sideFails === 0,
+    'fidelidad de lado (' + (ALL_TRACKS.length - sideFails) + '/' + ALL_TRACKS.length + ' carriles en su lado declarado' +
+      (sideFails > 0 ? ', fuera: ' + sideFailNames.join(', ') : '') + ')'
+  );
+
   lines.push(
     failures === 0
       ? 'Tracks check: 21 OK | Miami OK | Jerez OK | retirados fuera OK | trazados reales rotados a su meta (peor ' +
           worstName + ' ' + worstFidelity.toExponential(1) + ') | Singapur con sus solapes reales (' +
-          sgParallel.toFixed(3) + ') | carril sano (peor ' + worstPitName + ' ' + worstPit.toFixed(3) + ')'
+          sgParallel.toFixed(3) + ') | carril sano (peor ' + worstPitName + ' ' + worstPit.toFixed(3) +
+          ') | fidelidad de lado ' + (ALL_TRACKS.length - sideFails) + '/' + ALL_TRACKS.length
       : 'Tracks check: ' + failures + ' FALLOS'
   );
 }
