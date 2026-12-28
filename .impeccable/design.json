@@ -371,7 +371,7 @@
       "name": "Ficha de plano (bloque de título)",
       "kind": "card",
       "refersTo": "panel-module",
-      "description": "La ficha del equipo: panel sobre marco 1px, clave label atenuada / valor mono a la derecha; la librea es un chip-dato.",
+      "description": "La ficha del equipo: panel sobre marco 1px, clave label atenuada / valor mono a la derecha; la librea es un chip-dato. Desde 038 (hub unido, peticion de Rafa) la identidad del equipo (nombre, color, pilotos y dorsales) vive DENTRO de la misma caja como fila completa con etiqueta de seccion propia — una sola tabla continua, pegada al heroe (10 px), y los atajos duplicados de las pestanas no existen: la navegacion vive solo arriba.",
       "html": "<div class=\"ds-titleblock\"><div><span class=\"ds-k\">PRESUPUESTO</span></div><div class=\"ds-v\"><b>52 M€</b></div><div><span class=\"ds-k\"><span class=\"ds-livery\" style=\"background:#e10600\"></span>LIVERY</span></div><div class=\"ds-v\">#E10600</div></div>",
       "css": ".ds-titleblock { border: 1px solid #262932; background: #141519; display: grid; grid-template-columns: auto 1fr; max-width: 560px; } .ds-titleblock > div { padding: 10px 16px; border-top: 1px solid #1C1E23; font: 400 13px/1.4 ui-monospace, 'Cascadia Mono', 'JetBrains Mono', Consolas, monospace; color: #F2F3F5; } .ds-titleblock > div:nth-child(-n+2) { border-top: 0; } .ds-titleblock .ds-k { color: #9BA0AA; font: 600 11px/1 Inter, system-ui, sans-serif; letter-spacing: 0.14em; text-transform: uppercase; white-space: nowrap; } .ds-titleblock .ds-v { text-align: right; } .ds-titleblock .ds-v b { font-weight: 600; } .ds-livery { display: inline-block; width: 11px; height: 11px; border: 1px solid #262932; margin-right: 7px; vertical-align: -1px; }"
     },

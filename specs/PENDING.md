@@ -113,17 +113,18 @@
       alejando) — documentado en spec/plan de la 037
 - [x] Cadena completa + evidencias + commit + push
 
-## Fase 5 — Feature 038 «hub-unido»
+## Fase 5 — Feature 038 «hub-unido» ✅ CERRADA 2026-12-28
 
 Aclaración de Rafa (2026-12-22): «la tabla no está unida» y
 «abajo salen las opciones para ir (pilotos, sede, rivales etc)
 y arriba también: quita lo de abajo».
 
-- [ ] Quitar los atajos `hero-links` del panel Mi Equipo
+- [x] Quitar los atajos `hero-links` del panel Mi Equipo
       (botones Pilotos/Sede/Rivales/Patrocinadores/Campeonato que
-      duplican las pestañas de la barra de arriba — team-screen.ts,
-      "Section shortcuts")
-- [ ] Unir el panel en una sola tabla continua (hoy el héroe, la
-      ficha `titleblock` y la identidad son islas separadas por la
-      rejilla con marcos hairline propios)
-- [ ] Cadena completa + evidencias + commit + push
+      duplicaban las pestañas de la barra de arriba) — cero
+      referencias en src
+- [x] Unir el panel: la identidad vive DENTRO de la ficha (una
+      sola caja con etiqueta de sección interna tb-sep) y la
+      ficha pegada al héroe (margen 30→10 px) — UNA tabla
+      continua
+- [x] Cadena completa + evidencias + commit + push

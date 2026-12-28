@@ -402,31 +402,15 @@ export function createTeamScreen(
     } else {
       bestV.textContent = '—';
     }
-    panel.appendChild(titleblock);
 
-    // Section shortcuts: ghost buttons over the grid.
-    const links = document.createElement('div');
-    links.className = 'hero-links';
-    const linkDefs: [TabId, string][] = [
-      ['pilots', 'Pilotos'],
-      ['hq', 'Sede'],
-      ['rivals', 'Rivales'],
-      ['sponsors', 'Patrocinadores'],
-      ['champ', 'Campeonato'],
-    ];
-    for (const [id, label] of linkDefs) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'btn';
-      btn.textContent = label;
-      btn.addEventListener('click', () => setTab(id));
-      links.appendChild(btn);
-    }
-    panel.appendChild(links);
-
-    const identityTitle = document.createElement('h2');
+    // Spec 038: Rafa's hub, UNITED — the section shortcuts that
+    // duplicated the nav tabs are gone ("quita lo de abajo"), and
+    // the identity form lives INSIDE the title block so the whole
+    // ficha is one continuous table ("la tabla no está unida").
+    const identityTitle = document.createElement('div');
+    identityTitle.className = 'tb-sep';
     identityTitle.textContent = 'Identidad';
-    panel.appendChild(identityTitle);
+    titleblock.appendChild(identityTitle);
 
     const identity = document.createElement('div');
     identity.className = 'form-row';
@@ -449,7 +433,8 @@ export function createTeamScreen(
       <label class="field">Dorsal 2
         <input class="in player-number-input" data-seat="1" type="number" min="1" max="99" inputmode="numeric" title="Número de carrera (1-99, distinto del resto de la parrilla)" />
       </label>`;
-    panel.appendChild(identity);
+    titleblock.appendChild(identity);
+    panel.appendChild(titleblock);
 
     bindTextInput(
       identity.querySelector<HTMLInputElement>('.team-name-input')!,
