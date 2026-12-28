@@ -27,7 +27,8 @@ carrera en Singapur.
 |---|---|---|
 | `evidence/diag-focus.png` | EL ANTES: Singapur con el carril nacido a mitad de vuelta (la queja original) y los 4 volteados (Melbourne, Yeda, Montreal, Yas Marina) en el lado contrario | Hoja de foco sobre el código PRE-fix |
 | `evidence/diag-focus-after.png` | EL DESPUÉS: Singapur con el carril compacto en su recta real de pits (junto al Singapore Flyer, hacia T1-2-3) y los 4 recuperados en su lado declarado | Hoja de foco sobre el código POST-fix |
-| `evidence/audit-all.png` | SC-001/SC-005: los 21 con meta + carril + boxes, compactos en su recta — auditoría visual contra los mapas reales (método 034) | `node tools/sheet-pits.js all` + Chrome headless |
+| `evidence/audit-all-24.png` | **LA PRUEBA COMPLETA (regenerada 2026-12-28 con el catálogo 2027): los 24 circuitos con meta (marca blanca), carril (volt) y sus 10 boxes — la respuesta a «pon boxes en todo»** | `node tools/sheet-pits.js all` + Chrome headless |
+| `evidence/audit-all.png` | El mismo audit en su era (los 21 de antes del 2027, superado por audit-all-24) | `node tools/sheet-pits.js all` + Chrome headless |
 
 Notas de auditoría (honestidad, regla IX):
 
