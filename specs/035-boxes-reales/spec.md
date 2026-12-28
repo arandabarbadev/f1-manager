@@ -128,6 +128,13 @@ invada la pista ni desaparezca.
   carril vive en la recta o se hace pequeño, no «rodea la curva»
   (hoy desborda en 12 circuitos por un mínimo fijo: peores
   Madrid 4,1× y Bakú 3,0×).
+- **FR-009 (enmienda 2026-12-28, a petición de Rafa: «no me
+  sale — pon más fino el trazado y que se note la calle»)**: el
+  cromo de la pista se dibuja más fino y la calle de boxes gana
+  presencia: pasa de hilo del 34 % a CALLE de servicio del
+  50 % del ancho de pista, con sus bordes blancos y los boxes
+  de equipo creciendo con ella — legible a simple vista,
+  también en móvil.
 
 ### Key Entities
 

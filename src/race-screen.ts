@@ -1082,7 +1082,14 @@ export function createRaceScreen(
   function buildTrackPaths(): void {
     const w = canvas.width;
     const h = canvas.height;
-    const roadWidth = Math.max(10, 0.06 * Math.min(w, h));
+    // Spec 035 amendment (Rafa: "no me sale — pon más fino el
+    // trazado y que se note la calle"): road 0.06 → 0.046 (finer
+    // ribbon, the plan reads like the technical drawing it is) and
+    // the pit lane jumps from 34% to HALF the road's width — it
+    // now reads as the parallel service road it is, with its own
+    // white edges and the team boxes riding it. Bodies still fit
+    // (body ≈ 73% of the ribbon at these widths).
+    const roadWidth = Math.max(10, 0.046 * Math.min(w, h));
     const edgeWidth = Math.max(2, roadWidth * 0.09);
     const haloWidth = Math.max(2, roadWidth * 0.06);
     roadWidthPx = roadWidth; // lateral offsets are a fraction of it
@@ -1090,7 +1097,7 @@ export function createRaceScreen(
       road: roadWidth,
       edge: edgeWidth,
       halo: haloWidth,
-      lane: Math.max(3, roadWidth * 0.34),
+      lane: Math.max(3, roadWidth * 0.5),
       sf: 4,
     };
 
@@ -1099,10 +1106,11 @@ export function createRaceScreen(
     trackLoop.closePath();
     // Spec 014: no center guide line — the cars roam the full width.
 
-    // Spec 034 (FR-003): the pit pocket — a service ribbon with its
-    // own thin white edges, clearly narrower than the track, plus
-    // the 10 team boxes as colored ticks (team color = data, like
-    // the liveries — never interface chrome).
+    // Spec 034 (FR-003), amended 035: the pit pocket — a service
+    // ribbon at HALF the track's width with its own thin white
+    // edges (reads as the parallel calle de boxes), plus the 10
+    // team boxes as colored ticks (team color = data, like the
+    // liveries — never interface chrome).
     lanePath = new Path2D();
     state.track.pitLane.path.forEach((p, i) =>
       i === 0 ? lanePath.moveTo(p.x, p.y) : lanePath.lineTo(p.x, p.y)

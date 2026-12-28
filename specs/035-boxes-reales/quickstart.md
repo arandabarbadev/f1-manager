@@ -32,6 +32,13 @@ carrera en Singapur.
 
 Notas de auditoría (honestidad, regla IX):
 
+- **Enmienda de visibilidad (2026-12-28, Rafa: «no me sale»)**:
+  la pista pasa de 0,06 a 0,046 del lado menor del canvas (más
+  fina, voz de plano técnico) y la calle de boxes del 34 % al
+  50 % del ancho de pista con sus boxes escalando con ella —
+  FR-009 de la spec. Verificable en vivo refrescando el juego
+  (SW sin caché).
+
 - Singapur: posición verificada por coordenadas GPS (pit building
   1 Republic Blvd = fracción 0,969 de la traza; la recta real de
   meta empieza en la fracción ~0) — la 034 la tenía en 0,53 (zona
