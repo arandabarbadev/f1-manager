@@ -21,34 +21,38 @@ interface TrackProfile {
   pit: number; // pitLaneTimeLoss (seconds)
 }
 
-// The 20 GPs of the season in REAL calendar order (spec 010): Melbourne
-// opener, European summer, Yas Marina finale. Spec 018: only real F1
-// rounds stay, plus Jerez — the one classic Rafa keeps (Kyalami, Le
-// Mans, Nürburgring and Estoril left the calendar).
+// The season's GPs in REAL calendar order — the 2027 championship as
+// Rafa delivered it (spec 036): Baréin opens, Abu Dhabi closes, 24
+// rounds, 100% real (Jerez's era as the kept classic ended with
+// Rafa's own call "quita Jerez para que sea más realista").
 export const TRACK_PROFILES: readonly TrackProfile[] = [
-  { slug: 'melbourne', name: 'Melbourne', laps: 58, km: 5.3, corneriness: 0.45, deg: 0.95, pit: 21 },
+  // Spec 036: the season is the REAL 2027 calendar in Rafa's exact
+  // order (24 rounds). New circuits carry real-ish figures from the
+  // plan (specs/036/plan.md); existing ones keep their numbers.
+  { slug: 'barein', name: 'Baréin', laps: 57, km: 5.41, corneriness: 0.55, deg: 1.0, pit: 23 },
   { slug: 'yeda', name: 'Yeda', laps: 50, km: 6.2, corneriness: 0.7, deg: 0.9, pit: 24 },
-  // Spec 020: Miami joins — the 20 current-world circuits plus Jerez
-  // make 21 rounds. Real figures: 5.412 km, 57 laps, 19 turns; slow-ish
-  // concrete layout, medium-high tyre wear.
-  { slug: 'miami', name: 'Miami', laps: 57, km: 5.4, corneriness: 0.6, deg: 1.1, pit: 22 },
+  { slug: 'melbourne', name: 'Melbourne', laps: 58, km: 5.3, corneriness: 0.45, deg: 0.95, pit: 21 },
   { slug: 'suzuka', name: 'Suzuka', laps: 53, km: 5.8, corneriness: 0.5, deg: 1.1, pit: 23 },
-  { slug: 'baku', name: 'Bakú', laps: 51, km: 6.0, corneriness: 0.6, deg: 0.9, pit: 25 },
-  { slug: 'madrid', name: 'Madrid', laps: 55, km: 5.5, corneriness: 0.65, deg: 1.0, pit: 22 },
-  { slug: 'imola', name: 'Imola', laps: 63, km: 4.9, corneriness: 0.55, deg: 1.0, pit: 22 },
-  { slug: 'monaco', name: 'Mónaco', laps: 78, km: 3.3, corneriness: 0.95, deg: 0.7, pit: 19 },
+  { slug: 'shanghai', name: 'China', laps: 56, km: 5.45, corneriness: 0.6, deg: 1.05, pit: 23 },
+  // Spec 020: Miami joins. Real figures: 5.412 km, 57 laps, 19 turns.
+  { slug: 'miami', name: 'Miami', laps: 57, km: 5.4, corneriness: 0.6, deg: 1.1, pit: 22 },
   { slug: 'montreal', name: 'Montreal', laps: 70, km: 4.4, corneriness: 0.5, deg: 0.8, pit: 20 },
+  { slug: 'monaco', name: 'Mónaco', laps: 78, km: 3.3, corneriness: 0.95, deg: 0.7, pit: 19 },
+  { slug: 'portimao', name: 'Portugal', laps: 66, km: 4.65, corneriness: 0.6, deg: 1.0, pit: 21 },
   { slug: 'silverstone', name: 'Silverstone', laps: 52, km: 5.9, corneriness: 0.3, deg: 1.2, pit: 22 },
+  { slug: 'spielberg', name: 'Austria', laps: 71, km: 4.32, corneriness: 0.5, deg: 0.95, pit: 20 },
   { slug: 'spa', name: 'Spa', laps: 44, km: 7.0, corneriness: 0.25, deg: 1.1, pit: 24 },
   { slug: 'hungria', name: 'Hungría', laps: 70, km: 4.4, corneriness: 0.8, deg: 0.75, pit: 20 },
-  { slug: 'zandvoort', name: 'Zandvoort', laps: 72, km: 4.3, corneriness: 0.75, deg: 1.05, pit: 20 },
   { slug: 'monza', name: 'Monza', laps: 53, km: 5.8, corneriness: 0.15, deg: 1.15, pit: 23 },
+  { slug: 'madrid', name: 'Madrid', laps: 55, km: 5.5, corneriness: 0.65, deg: 1.0, pit: 22 },
+  { slug: 'baku', name: 'Bakú', laps: 51, km: 6.0, corneriness: 0.6, deg: 0.9, pit: 25 },
+  { slug: 'estambul', name: 'Turquía', laps: 58, km: 5.34, corneriness: 0.55, deg: 1.1, pit: 21 },
   { slug: 'singapur', name: 'Singapur', laps: 62, km: 5.0, corneriness: 0.9, deg: 0.85, pit: 23 },
-  { slug: 'jerez', name: 'Jerez', laps: 69, km: 4.4, corneriness: 0.75, deg: 1.2, pit: 21 },
   { slug: 'austin', name: 'Austin', laps: 56, km: 5.5, corneriness: 0.45, deg: 1.1, pit: 22 },
   { slug: 'mexico', name: 'México', laps: 71, km: 4.3, corneriness: 0.5, deg: 0.85, pit: 21 },
   { slug: 'interlagos', name: 'Interlagos', laps: 71, km: 4.3, corneriness: 0.6, deg: 0.9, pit: 21 },
   { slug: 'lasvegas', name: 'Las Vegas', laps: 50, km: 6.2, corneriness: 0.55, deg: 1.05, pit: 24 },
+  { slug: 'lusail', name: 'Catar', laps: 57, km: 5.42, corneriness: 0.6, deg: 1.15, pit: 24 },
   { slug: 'yasmarina', name: 'Yas Marina', laps: 58, km: 5.3, corneriness: 0.5, deg: 0.9, pit: 22 },
 ];
 
@@ -84,26 +88,33 @@ export interface TrackReality {
 // it (fidelity is "the published path IS the real trace", rotation
 // included).
 export const TRACK_REALITY: readonly TrackReality[] = [
-  { slug: 'melbourne', sfFrac: 0.52, pitSide: 'in' },
+  // Spec 036: the 2027 calendar order; the six new circuits start at
+  // trace fraction 0 pending the calibration pass (method 035: GPS
+  // coordinates + sheet against the real maps) — see
+  // specs/036/plan.md for the provisional pitSide rationale.
+  { slug: 'barein', sfFrac: 0, pitSide: 'in' },
   { slug: 'yeda', sfFrac: 0.05, pitSide: 'in' },
-  { slug: 'miami', sfFrac: 0.33, pitSide: 'in' },
+  { slug: 'melbourne', sfFrac: 0.52, pitSide: 'in' },
   { slug: 'suzuka', sfFrac: 0.4, pitSide: 'in' },
-  { slug: 'baku', sfFrac: 0.47, pitSide: 'in' },
-  { slug: 'madrid', sfFrac: 0.18, pitSide: 'in' },
-  { slug: 'imola', sfFrac: 0.53, pitSide: 'in' },
-  { slug: 'monaco', sfFrac: 0.58, pitSide: 'in' },
+  { slug: 'shanghai', sfFrac: 0, pitSide: 'in' },
+  { slug: 'miami', sfFrac: 0.33, pitSide: 'in' },
   { slug: 'montreal', sfFrac: 0.52, pitSide: 'in' },
+  { slug: 'monaco', sfFrac: 0.58, pitSide: 'in' },
+  { slug: 'portimao', sfFrac: 0, pitSide: 'in' },
   { slug: 'silverstone', sfFrac: 0.47, pitSide: 'in' },
+  { slug: 'spielberg', sfFrac: 0, pitSide: 'in' },
   { slug: 'spa', sfFrac: 0.11, pitSide: 'in' },
   { slug: 'hungria', sfFrac: 0.52, pitSide: 'in' },
-  { slug: 'zandvoort', sfFrac: 0.48, pitSide: 'in' },
   { slug: 'monza', sfFrac: 0.58, pitSide: 'in' },
+  { slug: 'madrid', sfFrac: 0.18, pitSide: 'in' },
+  { slug: 'baku', sfFrac: 0.47, pitSide: 'in' },
+  { slug: 'estambul', sfFrac: 0, pitSide: 'out' },
   { slug: 'singapur', sfFrac: 0, pitSide: 'out' }, // real S/F: the purpose-built straight by the Singapore Flyer (trace fraction 0 — recalibrated by GPS coordinates in spec 035; the old 0.53 sat mid-lap on the Esplanade)
-  { slug: 'jerez', sfFrac: 0.57, pitSide: 'in' },
   { slug: 'austin', sfFrac: 0.38, pitSide: 'in' },
   { slug: 'mexico', sfFrac: 0.49, pitSide: 'in' },
   { slug: 'interlagos', sfFrac: 0.52, pitSide: 'out' }, // Reta Oposta runs parallel inside (real layout)
   { slug: 'lasvegas', sfFrac: 0.07, pitSide: 'in' },
+  { slug: 'lusail', sfFrac: 0, pitSide: 'in' },
   { slug: 'yasmarina', sfFrac: 0.51, pitSide: 'in' },
 ];
 

@@ -61,9 +61,9 @@
       desbordaba en 12; auditoría visual de los 21 PASS)
 - [x] Commit único + push + Pages (regla XIII)
 
-## Fase 3 — Feature 036 «calendario-2027»
+## Fase 3 — Feature 036 «calendario-2027» ✅ CERRADA 2026-12-28
 
-- [ ] El calendario de la temporada = las 24 rondas del 2027 en
+- [x] El calendario de la temporada = las 24 rondas del 2027 en
       su orden (Baréin abre, Abu Dabi cierra), 100% realista; con
       respecto al juego actual: RETIRAR Imola, Zandvoort y Jerez,
       AÑADIR Sakhir, Shanghái, Portimão, Red Bull Ring,
@@ -80,13 +80,14 @@
       quitan it-1953/nl-1948/es-1986 y se añaden los 6 en su
       hueco 2027), y TRACK_PROFILES/TRACK_REALITY van en paralelo
       (spec 018 lo hizo igual)
-- [ ] `TRACK_REALITY` nuevo: sfFrac calibrado por circuito nuevo
-      (proceso 034 con contact sheet) + su `pitSide` real de la
-      investigación
+- [x] `TRACK_REALITY` nuevo: sfFrac calibrado por circuito nuevo
+      (proceso 035: las 6 trazas empiezan en su recta de meta
+      real, corroborado por hoja + caminatas de recta) + su
+      `pitSide` real de la investigación
 - [x] Resuelto DEFINITIVO (Rafa, 2026-12-23): Jerez FUERA del
       calendario — la temporada es exactamente el 2027 (24
       rondas); su trazado queda en `data/` sin usarse
-- [ ] Saves viejos: calendarios guardados con Imola/Zandvoort
+- [x] Saves viejos: calendarios guardados con Imola/Zandvoort
       deben cargar igual (precedente spec 018 «retirados fuera»)
 - [x] Sprints (Rafa, 2026-12-23, fuente definitiva): las 10 rondas
       sprint del 2027 son Baréin (Sakhir), Australia (Albert
@@ -98,8 +99,8 @@
       spec); ojo: Miami, Spa y Austin PIERDEN su sprint; el
       harness «sprints solo en las rondas reales» se actualiza
       igual
-- [ ] Harness actualizado: cuenta 24, orden del calendario 2027
-- [ ] Cadena completa + evidencias + commit + push
+- [x] Harness actualizado: cuenta 24, orden del calendario 2027
+- [x] Cadena completa + evidencias + commit + push
 
 ## Fase 4 — Feature 037 «carrera-sin-botones-zoom»
 

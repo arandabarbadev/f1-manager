@@ -13,7 +13,7 @@ const { ALL_TRACKS, TRACK_REALITY } = tg;
 const mode = process.argv[2] || 'all';
 const outFile = process.argv[3] || path.join(__dirname, '..', 'specs', '035-boxes-reales', 'evidence', `sheet-${mode}.svg`);
 
-const FOCUS = ['Singapur', 'Melbourne', 'Yeda', 'Montreal', 'Yas Marina', 'Monza'];
+const FOCUS = ['Baréin', 'China', 'Portugal', 'Austria', 'Turquía', 'Catar'];
 const tracks = mode === 'focus' ? FOCUS.map((n) => ALL_TRACKS.find((t) => t.name === n)) : ALL_TRACKS;
 
 const COLS = mode === 'focus' ? 2 : 3;

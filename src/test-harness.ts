@@ -186,11 +186,23 @@ function tracksSelfCheck(lines: string[]): void {
     }
   };
 
-  expect(ALL_TRACKS.length === 21, '21 circuitos (son ' + ALL_TRACKS.length + ')');
-  expect(ALL_TRACKS.some((t) => t.id === 'gp-jerez'), 'Jerez presente');
-  expect(ALL_TRACKS.some((t) => t.id === 'gp-miami'), 'Miami presente (020)');
+  expect(ALL_TRACKS.length === 24, '24 circuitos (son ' + ALL_TRACKS.length + ')');
+  // Spec 036: the season IS the real 2027 championship — Rafa's 24
+  // rounds in his exact order.
+  const CALENDAR_2027 = [
+    'barein', 'yeda', 'melbourne', 'suzuka', 'shanghai', 'miami',
+    'montreal', 'monaco', 'portimao', 'silverstone', 'spielberg',
+    'spa', 'hungria', 'monza', 'madrid', 'baku', 'estambul',
+    'singapur', 'austin', 'mexico', 'interlagos', 'lasvegas',
+    'lusail', 'yasmarina',
+  ];
+  expect(
+    ALL_TRACKS.every((t, i) => t.id === 'gp-' + CALENDAR_2027[i]),
+    'orden del calendario 2027 (ronda ' + ALL_TRACKS.map((t, i) => (t.id === 'gp-' + CALENDAR_2027[i] ? '' : (i + 1) + '=' + t.id + ' ')).join('') + ')'
+  );
   const has = (slug: string): boolean => ALL_TRACKS.some((t) => t.id === 'gp-' + slug);
-  expect(!has('kyalami') && !has('lemans') && !has('nurburgring') && !has('estoril'), 'retirados fuera');
+  expect(!has('imola') && !has('zandvoort') && !has('jerez'), 'retirados del 2027 fuera (Imola/Zandvoort/Jerez)');
+  expect(!has('kyalami') && !has('lemans') && !has('nurburgring') && !has('estoril'), 'clásicos viejos fuera');
 
   // Fidelity (spec 020, rotation 034): the drawn path IS the real
   // one, rotated so point 0 is the circuit's REAL start/finish
@@ -325,7 +337,7 @@ function tracksSelfCheck(lines: string[]): void {
 
   lines.push(
     failures === 0
-      ? 'Tracks check: 21 OK | Miami OK | Jerez OK | retirados fuera OK | trazados reales rotados a su meta (peor ' +
+      ? 'Tracks check: 24 OK | orden del 2027 OK | retirados fuera OK | trazados reales rotados a su meta (peor ' +
           worstName + ' ' + worstFidelity.toExponential(1) + ') | Singapur con sus solapes reales (' +
           sgParallel.toFixed(3) + ') | carril sano (peor ' + worstPitName + ' ' + worstPit.toFixed(3) +
           ') | fidelidad de lado ' + (ALL_TRACKS.length - sideFails) + '/' + ALL_TRACKS.length
@@ -517,25 +529,36 @@ function formatSelfCheck(lines: string[]): void {
     }
   };
 
-  expect(hasSprint('gp-miami') && hasSprint('gp-spa') && hasSprint('gp-austin') && hasSprint('gp-interlagos'), 'sprint en Miami/Spa/Austin/Interlagos');
-  expect(!hasSprint('gp-jerez') && !hasSprint('gp-melbourne') && !hasSprint('gp-monaco'), 'sin sprint en el resto');
-  expect(eventOrderFor('gp-melbourne').length === 2, 'Melbourne: quali -> carrera');
-  expect(eventOrderFor('gp-miami').length === 4, 'Miami: quali -> sprints -> carrera');
+  // Spec 036: sprints only at the 10 rounds of the REAL 2027 —
+  // Miami, Spa and Austin DROP the 2023-25 sprint; Interlagos keeps.
+  expect(
+    ['gp-barein', 'gp-melbourne', 'gp-suzuka', 'gp-montreal', 'gp-monaco',
+     'gp-silverstone', 'gp-monza', 'gp-interlagos', 'gp-lusail', 'gp-yasmarina']
+      .every((id) => hasSprint(id)),
+    'sprint en las 10 rondas 2027'
+  );
+  expect(
+    !hasSprint('gp-miami') && !hasSprint('gp-spa') && !hasSprint('gp-austin') &&
+    !hasSprint('gp-madrid') && !hasSprint('gp-singapur'),
+    'sin sprint en el resto (Miami/Spa/Austin lo pierden)'
+  );
+  expect(eventOrderFor('gp-madrid').length === 2, 'Madrid: quali -> carrera');
+  expect(eventOrderFor('gp-melbourne').length === 4, 'Melbourne: quali -> sprints -> carrera');
 
   const career = createDefaultCareer(200, 'hard');
-  career.calendar = ['gp-melbourne'];
+  career.calendar = ['gp-madrid'];
   career.currentRaceIndex = 0;
   career.seasonResults = [];
   expect(pendingEvent(career) === 'quali', 'ronda normal: primero la clasificación');
-  career.seasonResults = [{ trackId: 'gp-melbourne', event: 'quali', position: 1, prize: 0 }];
+  career.seasonResults = [{ trackId: 'gp-madrid', event: 'quali', position: 1, prize: 0 }];
   expect(pendingEvent(career) === 'race', 'ronda normal tras la quali: CARRERA (sin sprints)');
-  career.calendar = ['gp-miami'];
-  career.seasonResults = [{ trackId: 'gp-miami', event: 'quali', position: 1, prize: 0 }];
+  career.calendar = ['gp-melbourne'];
+  career.seasonResults = [{ trackId: 'gp-melbourne', event: 'quali', position: 1, prize: 0 }];
   expect(pendingEvent(career) === 'sprint1', 'ronda sprint tras la quali: Sprint 1');
   // Legacy save: sprints recorded at a round that no longer hosts them.
-  career.calendar = ['gp-melbourne'];
+  career.calendar = ['gp-madrid'];
   career.seasonResults = (['quali', 'sprint1', 'sprint2', 'race'] as const).map((ev) => ({
-    trackId: 'gp-melbourne',
+    trackId: 'gp-madrid',
     event: ev,
     position: 1,
     prize: 0,
@@ -546,7 +569,7 @@ function formatSelfCheck(lines: string[]): void {
 
   lines.push(
     failures === 0
-      ? 'Formato check: sprints solo en las 4 rondas reales OK | quali->carrera en el resto OK | saves viejos OK | mejoras 15/19/23 OK'
+      ? 'Formato check: sprints en las 10 rondas 2027 OK | quali->carrera en el resto OK | saves viejos OK | mejoras 15/19/23 OK'
       : 'Formato check: ' + failures + ' FALLOS'
   );
 }

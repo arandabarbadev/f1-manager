@@ -14,13 +14,20 @@ import { pointsForPosition, RaceStandingEntry } from './championship';
 export const EVENT_ORDER: readonly WeekendEvent[] = ['quali', 'sprint1', 'sprint2', 'race'];
 const ORDER_WITHOUT_SPRINT: readonly WeekendEvent[] = ['quali', 'race'];
 
-// Real sprint venues present in the game (2023-2025 format: 6 rounds
-// a season, of which the game carries Miami, Spa, Austin, Interlagos).
+// Real sprint venues of the 2027 championship (spec 036): the 10
+// rounds Rafa delivered — Miami, Spa and Austin DROP their old
+// 2023-25 sprint; Interlagos keeps it.
 export const SPRINT_ROUND_IDS: readonly string[] = [
-  'gp-miami',
-  'gp-spa',
-  'gp-austin',
+  'gp-barein',
+  'gp-melbourne',
+  'gp-suzuka',
+  'gp-montreal',
+  'gp-monaco',
+  'gp-silverstone',
+  'gp-monza',
   'gp-interlagos',
+  'gp-lusail',
+  'gp-yasmarina',
 ];
 
 export function hasSprint(trackId: string): boolean {

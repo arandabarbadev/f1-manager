@@ -15,30 +15,37 @@ const path = require('path');
 // famous circuits added (Nürburgring, Le Mans, Estoril, Jerez, Kyalami).
 // Spec 018 (2026-10-19): only real F1 rounds stay — plus Jerez, the one
 // classic Rafa keeps. Kyalami, Le Mans, Nürburgring and Estoril removed.
-// Jerez's geojson was rebuilt from the actual raceway ways (see
-// tools/assemble-jerez.js); the old one was the sports_centre perimeter.
+// Spec 036 (2026-12-25): the season is the REAL 2027 calendar, the 24
+// rounds in Rafa's exact order — 100% realistic: Imola, Zandvoort and
+// Jerez leave (Rafa's own call: "quita Jerez para que sea más
+// realista"); Sakhir, Shanghai, Portimão, Spielberg (Red Bull Ring),
+// Istanbul Park and Lusail join. Traces already validated by real
+// length in the phase-1 prep (specs/036/plan.md has the numbers).
 const CALENDAR = [
-  ['au-1953', 'Melbourne'],
+  ['bh-2002', 'Baréin'],
   ['sa-2021', 'Yeda'],
-  ['us-2022', 'Miami'],
+  ['au-1953', 'Melbourne'],
   ['jp-1962', 'Suzuka'],
-  ['az-2016', 'Bakú'],
-  ['es-2026', 'Madrid'],
-  ['it-1953', 'Imola'],
-  ['mc-1929', 'Mónaco'],
+  ['cn-2004', 'China'],
+  ['us-2022', 'Miami'],
   ['ca-1978', 'Montreal'],
+  ['mc-1929', 'Mónaco'],
+  ['pt-2008', 'Portugal'],
   ['gb-1948', 'Silverstone'],
+  ['at-1969', 'Austria'],
   ['be-1925', 'Spa'],
   ['hu-1986', 'Hungría'],
-  ['nl-1948', 'Zandvoort'],
   ['it-1922', 'Monza'],
+  ['es-2026', 'Madrid'],
+  ['az-2016', 'Bakú'],
+  ['tr-2005', 'Turquía'],
   ['sg-2008', 'Singapur'],
-  ['es-1986', 'Jerez'],
   ['us-2012', 'Austin'],
   ['mx-1962', 'México'],
   ['br-1977', 'Interlagos'],
   ['us-2023', 'Las Vegas'],
-  ['ae-2009', 'Yas Marina'],
+  ['qa-2004', 'Catar'],
+  ['ae-2009', 'Abu Dabi'],
 ];
 
 const DATA_DIR = path.join(__dirname, '..', 'data', 'f1-circuits');
