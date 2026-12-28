@@ -369,14 +369,16 @@ export function buildPitLane(
     // straight. Scale shrinks only the pocket's LENGTH.
     const offset = PIT_OFFSET;
     const rampEnd = PIT_RAMP * scale;
-    // Spec 035 (FR-008): the pocket LIVES on the straight — it may
-    // shrink below the old comfort floor, but its tip never
-    // overruns the corner the walk found. Degenerate guard: a
-    // pocket shorter than its own ramp + tip-clear folds onto
-    // itself, so a tiny straight keeps the smallest sane teardrop
-    // (and flags its S/F position for the audit, see research).
-    const wanted = Math.min(0.115, straightLen * 0.62) * scale;
-    const fitLimit = straightLen * 0.78;
+    // Spec 035 (FR-008), amended: the pocket LIVES on the straight
+    // and now STRETCHES along it (Rafa: "pon más largo el carril") —
+    // 75% of the walked straight, lap cap 0.16 — but its tip never
+    // overruns the corner (fit limit 0.82 of the straight). It may
+    // still shrink below the comfort floor on crowded straights.
+    // Degenerate guard: a pocket shorter than its own ramp + tip-clear
+    // folds onto itself, so a tiny straight keeps the smallest sane
+    // teardrop (and flags its S/F position for the audit).
+    const wanted = Math.min(0.16, straightLen * 0.75) * scale;
+    const fitLimit = straightLen * 0.82;
     const total = Math.max(
       Math.min(Math.max(wanted, PIT_POCKET_MIN * scale), fitLimit),
       rampEnd + PIT_TIP_CLEAR * scale + 0.008
@@ -398,12 +400,15 @@ export function buildPitLane(
       pts.push(at2(rampEnd + ((tip - rampEnd) * i) / RUN_STEPS, offset));
     }
     pts.push(at2(total, offset)); // the tip
-    // Exit slip road: a bezier that swoops OUT (staying off the
-    // racing ribbon) and merges into the line right at the anchor —
-    // like a real pit exit blending back onto the track.
+    // Exit slip road: a bezier that returns BESIDE the corridor and
+    // merges into the line right at the anchor — like a real pit
+    // exit blending back onto the track. Amended 035: the old 1.3x
+    // lateral bulge poked toward neighbor sections once the lane
+    // grew longer (Melbourne grazed at 0.033); a tight 1.05 swoop
+    // keeps the long lane clear of the racing ribbon.
     const BACK_STEPS = 9;
     const A = at2(total, offset);
-    const C = at2(total * 0.5, offset * 1.3);
+    const C = at2(total * 0.5, offset * 1.05);
     for (let i = 1; i <= BACK_STEPS; i++) {
       const t = i / BACK_STEPS;
       const mt = 1 - t;

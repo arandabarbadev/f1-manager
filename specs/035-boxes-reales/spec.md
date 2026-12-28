@@ -135,6 +135,12 @@ invada la pista ni desaparezca.
   50 % del ancho de pista, con sus bordes blancos y los boxes
   de equipo creciendo con ella — legible a simple vista,
   también en móvil.
+- **FR-010 (enmienda 2026-12-28, Rafa: «pon más largo el
+  carril»)**: la calle de boxes RECORRE su recta: del 62 % al
+  75 % de la recta medida, con el tope por vuelta subido del
+  11,5 % al 16 % — y la curva de retorno recogida (abombamiento
+  1,3 → 1,05) para que el carril largo siga sin rozar las
+  secciones vecinas.
 
 ### Key Entities
 

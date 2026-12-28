@@ -38,6 +38,12 @@ Notas de auditoría (honestidad, regla IX):
   50 % del ancho de pista con sus boxes escalando con ella —
   FR-009 de la spec. Verificable en vivo refrescando el juego
   (SW sin caché).
+- **Enmienda de longitud (2026-12-28, Rafa: «pon más largo el
+  carril»)**: la calle recorre el 75 % de su recta (antes 62 %)
+  con tope por vuelta al 16 % (antes 11,5 %) y retorno recogido
+  (1,05) — FR-010. El carril largo sigue sano: la hoja
+  audit-all-24.png se regeneró con la geometría nueva y el
+  harness quedó en verde (peor Melbourne 0,038 ≥ 0,035).
 
 - Singapur: posición verificada por coordenadas GPS (pit building
   1 Republic Blvd = fracción 0,969 de la traza; la recta real de

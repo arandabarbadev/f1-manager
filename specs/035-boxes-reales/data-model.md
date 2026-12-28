@@ -36,12 +36,15 @@ nuevo de fidelidad de lado (abajo).
 - Si NINGUNO despeja: gana el candidato de MAYOR clearance del
   lado declarado (nunca se prueba el lado contrario, nunca se
   devuelve sin carril).
-- **Longitud adaptativa (FR-008)**: `wanted = min(0.115, recta·0.62)
-  · escala`; el bolsín puede encogerse hasta `PIT_POCKET_MIN`
-  (0,042), pero su punta NUNCA rebasa `recta·0.78` (la curva que
-  cierra la recta); guarda anti-degenerado: mínimo rampa+clear si
-  la recta es diminuta (auditar la posición de la meta si esa
-  guarda llega a actuar).
+- **Longitud adaptativa (FR-008, enmendada por FR-010)**: `wanted =
+  min(0,16, recta·0,75) · escala`; el bolsín puede encogerse hasta
+  `PIT_POCKET_MIN` (0,042), pero su punta NUNCA rebasa
+  `recta·0,82` (la curva que cierra la recta); guarda
+  anti-degenerado: mínimo rampa+clear si la recta es diminuta
+  (auditar la posición de la meta si esa guarda llega a actuar).
+  La curva de retorno vuelve pegada al carril (abombamiento
+  1,05 — antes 1,3 — para que el carril largo no roce vecinos:
+  sin ella Melbourne rozaba a 0,033).
 - La caminata que mide la recta empieza en fracción 0,008 (no
   en 0,03): las rectas cortas se miden de verdad.
 - El offset lateral NUNCA se reduce (la bolsa siempre despeja la
