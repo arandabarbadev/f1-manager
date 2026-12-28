@@ -102,16 +102,16 @@
 - [x] Harness actualizado: cuenta 24, orden del calendario 2027
 - [x] Cadena completa + evidencias + commit + push
 
-## Fase 4 — Feature 037 «carrera-sin-botones-zoom»
+## Fase 4 — Feature 037 «carrera-sin-botones-zoom» ✅ CERRADA 2026-12-28
 
-- [ ] Quitar los 3 botones de la vista de carrera (+/−/⤢,
+- [x] Quitar los 3 botones de la vista de carrera (+/−/⤢,
       grupo `.zoom-group` en race-screen.ts); los gestos (pellizco,
       rueda, arrastre) se quedan — lo que molesta son los botones,
       no la cámara
-- [ ] Decisión propuesta (Rafa puede vetarla): doble toque/clic en
-      el circuito = «ver todo», para no perder la forma de
-      recuperar la vista completa sin botones
-- [ ] Cadena completa + evidencias + commit + push
+- [x] Decisión FINAL: el doble toque propuesto queda DESCARTADO
+      (la petición era QUITAR, no añadir; «ver todo» se recupera
+      alejando) — documentado en spec/plan de la 037
+- [x] Cadena completa + evidencias + commit + push
 
 ## Fase 5 — Feature 038 «hub-unido»
 

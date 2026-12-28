@@ -403,9 +403,9 @@
       "name": "Cámara de carrera (zoom y pan)",
       "kind": "canvas-controls",
       "refersTo": "race-cam",
-      "description": "Controles de zoom de la vista de carrera (034): fantasma hairline de 44px apilados abajo-izquierda del trazado, activo/foco en volt; el canvas es dueño de sus gestos (touch-action none), la torre conserva los suyos. La pista es vectorial y la pintura world-true: el zoom magnifica asfalto, carril, meta y coches por igual, y el trazo nunca se emborrona. El pan está acotado por los bordes reales del circuito.",
-      "html": "<div class=\"zoom-group\" role=\"group\" aria-label=\"Zoom de la carrera\"><button type=\"button\" class=\"btn zoom-btn zoom-in\">+</button><button type=\"button\" class=\"btn zoom-btn zoom-out\">−</button><button type=\"button\" class=\"btn zoom-btn zoom-fit\">⤢</button></div>",
-      "css": ".zoom-group { position: absolute; left: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 8px; } .zoom-group .btn { width: 44px; height: 44px; min-width: 44px; padding: 0; font: 700 20px/1 Inter, sans-serif; background: transparent; border: 1px solid #262932; color: #F2F3F5; }"
+      "description": "Cámara de la vista de carrera (034; 037: SOLO gestos — los botones +/−/«ver todo» retirados por petición de Rafa, sin sustitutos, la vista completa se recupera alejando): pellizco/rueda para el zoom 1-8x y arrastre para el pan, sobre el canvas dueño de sus gestos (touch-action none), la torre conserva los suyos. La pista es vectorial y la pintura world-true: el zoom magnifica asfalto, carril, meta y coches por igual, y el trazo nunca se emborrona. El pan está acotado por los bordes reales del circuito.",
+      "html": "<canvas class=\"track-canvas\"></canvas>",
+      "css": ".track-canvas { touch-action: none; cursor: grab; }"
     }
   ],
   "narrative": {

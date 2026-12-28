@@ -147,28 +147,9 @@
   cursor: grabbing;
 }
 
-/* Spec 034: zoom controls — actionable, so ghost hairline + volt on
-   active/focus (Ley del Volt), 44px targets, over the canvas but
-   under every full-screen overlay (they sit lower in the stack). */
-.zoom-group {
-  position: absolute;
-  left: 12px;
-  bottom: 12px;
-  z-index: 10;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.zoom-group .btn {
-  width: 44px;
-  height: 44px;
-  min-width: 44px;
-  padding: 0;
-  font-size: 20px;
-  line-height: 1;
-  font-weight: 700;
-}
+/* Spec 037: the zoom buttons are gone (Rafa: "quita los botones") —
+   the camera is gesture-only: pinch/wheel zoom, drag pan. The
+   full view is one gesture away. */
 
 /* Post-race results overlay */
 /* Spec 024: the overlay hangs from the screen root (z above the HUD)

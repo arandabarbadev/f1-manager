@@ -132,11 +132,6 @@ export function createRaceScreen(
     <div class="race-body">
       <div class="track-wrap">
         <canvas class="track-canvas"></canvas>
-        <div class="zoom-group" role="group" aria-label="Zoom de la carrera">
-          <button type="button" class="btn zoom-btn zoom-in" aria-label="Acercar">+</button>
-          <button type="button" class="btn zoom-btn zoom-out" aria-label="Alejar">−</button>
-          <button type="button" class="btn zoom-btn zoom-fit" aria-label="Ver el circuito entero">⤢</button>
-        </div>
         <div class="start-lights hidden">
           <div class="lights-row">
             <span class="light"></span><span class="light"></span><span class="light"></span><span class="light"></span><span class="light"></span>
@@ -284,25 +279,18 @@ export function createRaceScreen(
     trackPalette = null; // fix 6: rebuilt lazily on the next paint
   });
 
-  // ---- Spec 034: zoom gestures + controls (FR-007..010) ----
+  // ---- Spec 034 gestures (spec 037: the buttons are gone) ----
   // Pinch (two pointers, mobile-first), drag (one pointer) and wheel
-  // (desktop), all ABOUT the fingers/cursor; +/−/«ver todo» buttons
-  // for everyone. The canvas owns its gestures (touch-action: none in
-  // the CSS) — the tower and the controls outside it keep theirs.
-  const zoomInBtn = root.querySelector<HTMLButtonElement>('.zoom-in')!;
-  const zoomOutBtn = root.querySelector<HTMLButtonElement>('.zoom-out')!;
-  const zoomFitBtn = root.querySelector<HTMLButtonElement>('.zoom-fit')!;
+  // (desktop), all ABOUT the fingers/cursor — the ONLY camera
+  // interface since spec 037 (Rafa: "quita los botones"; the full
+  // view is one gesture away, no replacement invented). The canvas
+  // owns its gestures (touch-action: none in the CSS) — the tower
+  // and the controls outside it keep theirs.
   const canvasPoint = (e: PointerEvent | WheelEvent): { x: number; y: number } => {
     const rect = canvas.getBoundingClientRect();
     const dpr = canvas.width / Math.max(1e-6, rect.width);
     return { x: (e.clientX - rect.left) * dpr, y: (e.clientY - rect.top) * dpr };
   };
-  zoomInBtn.addEventListener('click', () => zoomAt(canvas.width / 2, canvas.height / 2, 1.5));
-  zoomOutBtn.addEventListener('click', () => zoomAt(canvas.width / 2, canvas.height / 2, 1 / 1.5));
-  zoomFitBtn.addEventListener('click', () => {
-    // Direct jump, no transition: calm by default (reduced motion too).
-    cam = { scale: 1, cx: 0.5, cy: 0.5 };
-  });
 
   const activePointers = new Map<number, { x: number; y: number }>();
   canvas.addEventListener(
